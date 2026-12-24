@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { BUYERS, PROTECT, portrait, shareable, useFor } from '../src/content/finale.ts';
+import { PROTECT, protectFor, shareable } from '../src/content/finale.ts';
 import { LESSONS } from '../src/content/lessons.ts';
+import { personaOf, publicPart, usesOf } from '../src/content/persona.ts';
 import { PRIVACY, PRIVACY_DATE } from '../src/content/privacy.ts';
 import { RULES, guessesFrom } from '../src/content/rules.ts';
 import { SIGNALS, chipFor, sleepLeft, type SignalId, type Signals } from '../src/content/signals.ts';
@@ -41,8 +42,7 @@ test('any missing signal is safe', () => {
       for (const cut of [rest, { [id]: gone }] as Signals[]) {
         const gs = guessesFrom(cut);
         for (const g of gs) assert.doesNotMatch(g.guess + g.because, /undefined|null|NaN/);
-        for (const b of BUYERS) assert.ok(useFor(b, gs).use);
-        assert.ok(portrait(gs).length >= 1);
+        assert.doesNotMatch(JSON.stringify([personaOf(cut), usesOf(cut)]), /undefined|null|NaN/);
       }
     }
   }
@@ -112,6 +112,42 @@ test('a shared picture never offers home, family or movements', () => {
       assert.doesNotMatch(g.guess, /home|rent|child|have a (dog|pet)|Hill Houses|Canal Flats|Office Park|Campus|Saturday|time zone/i);
       assert.ok(!g.guess.includes(s.name!));
     }
+  }
+});
+
+test('the persona works from one app, the quick version or everything', () => {
+  const lesson = (s: Signals, n: number) => Object.fromEntries(Object.entries(s).filter(([k]) => SIGNALS[k as SignalId].lesson === n)) as Signals;
+  const quick: Signals = { timeZone: 'Europe/London', language: 'en-GB', hour: 12, ageBand: '25–39', likes: ['Travel'], at23: 'canal', timer: 'bought', timerSecs: 2, plan: 'trip', bedtime: 26, lateBy: 0 };
+  const cases = [{}, quick, ...Object.values(people), ...Object.values(people).flatMap((s) => LESSONS.map((l) => lesson(s, l.id)))];
+  for (const s of cases as Signals[]) {
+    const p = personaOf(s);
+    assert.ok(words(p.name) >= 2 && words(p.name) <= 5, p.name);
+    assert.ok(words(p.tip) <= 14, p.tip);
+    for (const { clue } of p.stats) if (clue) assert.ok(clue.value.length <= 20 && clue.why, clue.value);
+    for (const u of usesOf(s)) {
+      assert.ok(u.why.length >= 1 && u.why.length <= 2);
+      assert.ok(words(u.example) <= 14 && words(u.detail) <= 10 && words(u.truth) <= 14, u.id + u.truth);
+    }
+  }
+  assert.ok(personaOf(quick).stats.every((x) => x.clue));
+  assert.equal(new Set([quick, ...Object.values(people)].map((s) => personaOf(s).name)).size, 4);
+});
+
+test('the shared persona is the same one, without home, family or movements', () => {
+  for (const s of Object.values(people)) {
+    const shown = personaOf(publicPart(s));
+    assert.equal(shown.name, personaOf(s).name);
+    assert.doesNotMatch(JSON.stringify(shown), /Hill Houses|Canal Flats|Office Park|Campus|Music Hall|Gym"|dog bed|baby|11pm/i);
+    assert.ok(!JSON.stringify(shown).includes(`"${s.name}"`));
+  }
+});
+
+test('every setting is offered, best fit first', () => {
+  for (const s of Object.values(people)) {
+    const gs = guessesFrom(s);
+    const order = protectFor(gs);
+    assert.equal(new Set(order).size, PROTECT.length);
+    assert.equal(order[0].lesson, gs[0].from[0]);
   }
 });
 

@@ -1,62 +1,5 @@
 import type { Guess } from './rules.ts';
 
-type Buyer = {
-  id: string; emoji: string; name: string;
-  uses: [group: string, use: string][]; // first group the user has a guess for wins
-  fallback: string;
-  reality: string;
-};
-
-export const BUYERS: Buyer[] = [
-  { id: 'ads', emoji: '📣', name: 'An advertiser',
-    uses: [
-      ['pressure', 'Decides whether to show you countdowns or patience.'],
-      ['secret', 'Shows you ads for the thing you never admitted to.'],
-      ['interest', 'Fills your screen with it for weeks.'],
-      ['budget', 'Chooses which price range you see first.'],
-    ],
-    fallback: 'Shows you something generic, and watches what you do next.',
-    reality: 'Common. This is how much of the free internet is paid for.' },
-  { id: 'insurer', emoji: '📋', name: 'An insurer',
-    uses: [
-      ['fitness', 'Could treat your habits as a clue to future costs.'],
-      ['sleep', 'Could treat your sleep as a clue to risk.'],
-      ['pace', 'Could read a busy life as a risk.'],
-      ['housing', 'Could guess which cover to sell you.'],
-      ['home', 'Could use your area to help set a price.'],
-    ],
-    fallback: 'Could look for patterns in your routine to estimate risk.',
-    reality: 'Possible, but restricted in many places.' },
-  { id: 'scammer', emoji: '🎣', name: 'A scammer',
-    uses: [
-      ['empty', 'Knows when nobody is likely to be home.'],
-      ['pressure', 'Knows whether “act now” is worth trying.'],
-      ['closest', 'Pretends to be someone you trust.'],
-      ['people', 'Writes a message about someone you care about.'],
-      ['where', 'Pretends to be a local bank or delivery service.'],
-    ],
-    fallback: 'Uses your name and phone model to sound convincing.',
-    reality: 'Illegal, but possible when data leaks or is sold on.' },
-  { id: 'employer', emoji: '💼', name: 'An employer',
-    uses: [
-      ['sleep', 'Could wonder about your mornings.'],
-      ['mornings', 'Could wonder how rested you are.'],
-      ['work', 'Could check it against what you told them.'],
-      ['social', 'Could decide whether you “fit in”.'],
-      ['caution', 'Could judge how careful you are with data.'],
-    ],
-    fallback: 'Could look you up and fill the gaps with assumptions.',
-    reality: 'Possible, but restricted in many places.' },
-];
-
-export function useFor(buyer: Buyer, guesses: Guess[]) {
-  for (const [group, use] of buyer.uses) {
-    const g = guesses.find((x) => x.group === group);
-    if (g) return { guess: g.guess, use };
-  }
-  return { guess: null, use: buyer.fallback };
-}
-
 // Menu paths checked against Apple and Google support pages, December 2026. Names vary by phone maker.
 export const PROTECT = [
   { lesson: 1, does: 'Stop apps following you around',
@@ -88,9 +31,12 @@ export const PROTECT = [
     android: 'Settings › Security & privacy › Privacy › Permission manager › Microphone.' },
 ];
 
-/** The opening portrait: the strongest guesses, one line each. */
-export const portrait = (guesses: Guess[]) =>
-  guesses.length ? guesses.slice(0, 4).map((g) => g.guess) : ['We could not work you out. Well played.'];
+/** The three settings that fit this profile best come first: the ones for the apps its strongest guesses came from. */
+export function protectFor(guesses: Guess[]) {
+  const order = [...new Set(guesses.flatMap((g) => g.from))];
+  const rank = (lesson: number) => (order.includes(lesson) ? order.indexOf(lesson) : order.length + lesson);
+  return [...PROTECT].sort((a, b) => rank(a.lesson) - rank(b.lesson));
+}
 
 // Where someone lives, who they live with and when they are out: funny in private, risky in a feed.
 const PRIVATE = ['where', 'home', 'housing', 'empty', 'work', 'weekend', 'regular', 'mornings', 'people', 'evenings', 'faces', 'closest'];

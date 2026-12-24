@@ -21,7 +21,7 @@ function Body({ color }: { color: string }) {
 }
 
 /** How long the labels take to arrive, one after another. */
-export const revealMs = (guesses: Guess[]) => Math.min(guesses.length * 180, 1800);
+const revealMs = (guesses: Guess[]) => Math.min(guesses.length * 180, 1800);
 
 /** A blank figure that fills up and gains one labelled dot per guess. Decorative: every use also lists the guesses as text. */
 export function Silhouette({ guesses }: { guesses: Guess[] }) {

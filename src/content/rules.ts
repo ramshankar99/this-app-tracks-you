@@ -17,12 +17,12 @@ export type Guess = Pick<Rule, 'id' | 'group' | 'label' | 'from' | 'confidence'>
 
 const isHome = (p?: PlaceId) => !!p && !!PLACES[p].home;
 const place = (p?: PlaceId) => `${p === 'gym' || p === 'park' || p === 'shops' ? 'the ' : ''}${PLACES[p!].name}`;
-const late = (h?: number) => h !== undefined && (h >= 23 || h < 5);
+export const late = (h?: number) => h !== undefined && (h >= 23 || h < 5);
 const into = (s: Signals, t: Topic) => !!s.likes?.includes(t) || s.linger?.topic === t;
-const careful = (s: Signals) => s.tier === 'low' || s.compared === true;
+export const careful = (s: Signals) => s.tier === 'low' || s.compared === true;
 const frugalClue = (s: Signals) => (s.tier === 'low' ? 'chose the cheapest' : 'checked the price history');
 const has = (s: Signals, c: ContactId) => !!s.names?.includes(c);
-const quick = (s: Signals) => s.timer === 'bought' && s.timerSecs !== undefined && s.timerSecs <= 10;
+export const quick = (s: Signals) => s.timer === 'bought' && s.timerSecs !== undefined && s.timerSecs <= 10;
 
 export const RULES: Rule[] = [
   { id: 'where', group: 'where', label: 'Region', from: [1], confidence: 'likely',
@@ -315,7 +315,7 @@ export const RULES: Rule[] = [
     because: (s) => `In the evening you ${({ timer: 'set a timer for the pasta', music: 'ask for something calm', call: 'call home', lights: 'turn everything off' })[s.nightAsk!]}.` },
 ];
 
-function topLike(s: Signals): Topic {
+export function topLike(s: Signals): Topic {
   return s.linger && s.likes!.includes(s.linger.topic) ? s.linger.topic : s.likes![0];
 }
 

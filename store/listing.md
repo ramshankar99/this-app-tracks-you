@@ -35,7 +35,7 @@ WHAT YOU'LL SEE
 • How a pause can say more than a like
 • How a few places reveal a whole routine
 • How two harmless answers combine into one very good guess
-• Who would want your profile, and what they could do with it
+• The ad, price, risk note and scam message it could lead to, and how real each one is
 • Nine small settings to change on your own phone
 
 SHORT ON TIME?
@@ -63,7 +63,7 @@ No account or sign-in is needed. For the fastest look, tap "Watch me for a minut
 
 What is real: the phone model, language, time zone, clock and battery level shown on the first screen and the cards are read from the device with standard APIs. They are never sent anywhere.
 
-What is pretend: the nine apps inside, including the people, places, prices, countdown and permission questions. Screens that look like a request for photos or contacts say "Pretend question" and never open the real ones. No purchase is possible. The dating lesson shows five invented people, and nobody can be contacted. If the user is under 18 or has not given an age, it becomes a hobby app.
+What is pretend: the nine apps inside, including the people, places, prices, countdown, permission questions, and the example ad, offer, insurance note and scam message in the profile. Screens that look like a request for photos or contacts say "Pretend question" and never open the real ones. No purchase is possible. The dating lesson shows five invented people, and nobody can be contacted. If the user is under 18 or has not given an age, it becomes a hobby app.
 
 The app makes no network requests and includes no analytics, ads or tracking tools. Saving is off by default and stays on the device. The share picture is made only when the user taps "Share this picture".
 
