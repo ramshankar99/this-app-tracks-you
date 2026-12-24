@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { KeepToggle } from '../components/KeepToggle';
 import { Silhouette } from '../components/Silhouette';
 import { ACID, Button, DIM, INK, LINE, PANEL, T } from '../components/ui';
 import { BUYERS, PROTECT, portrait, useFor } from '../content/finale.ts';
@@ -44,6 +45,7 @@ function Reveal({ next }: StepProps) {
       <T size="mid">{portrait(guesses)}</T>
       <T color={DIM}>All from a few taps and what your phone gives away for free.</T>
       <Gaps />
+      <KeepToggle />
     </Page>
   );
 }
@@ -169,12 +171,12 @@ function TakeBack({ next }: StepProps) {
 }
 
 function Erase() {
-  const { guesses, hasProfile, dispatch } = useStore();
+  const { guesses, hasProfile, trouble, dispatch } = useStore();
   if (!hasProfile) {
     return (
       <Page title="Who are you?" action={<Button title="Start again" onPress={() => router.dismissTo('/')} />}>
         <Silhouette guesses={[]} />
-        <T size="mid">We have no idea. It is all gone.</T>
+        <T size="mid">{trouble ?? 'We have no idea. It is all gone.'}</T>
         <T color={DIM}>Most apps do not have this button.</T>
       </Page>
     );
