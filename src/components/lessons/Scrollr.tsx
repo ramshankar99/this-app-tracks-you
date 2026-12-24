@@ -8,7 +8,7 @@ import { Button, T, useReducedMotion } from '../ui';
 import type { LessonProps } from './kit';
 
 // Similar lengths, so time spent reflects interest rather than reading time.
-const POSTS: { topic: Topic; emoji: string; text: string; bg: string }[] = [
+export const POSTS: { topic: Topic; emoji: string; text: string; bg: string }[] = [
   { topic: 'Food', emoji: '🍜', text: 'Ten-minute noodles that taste like a holiday.', bg: '#A8330B' },
   { topic: 'Travel', emoji: '🏝️', text: 'This island has more boats than people.', bg: '#0B6A86' },
   { topic: 'Pets', emoji: '🐕', text: 'He waits here every day for the postman.', bg: '#7A4B12' },

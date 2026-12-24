@@ -11,9 +11,9 @@ import { Choice, Fake, type LessonProps } from './kit';
 
 const BLUE = '#3448F0';
 const NAVY = '#141A4A';
-const AGES = ['16–17', '18–24', '25–39', '40–59', '60+'] as const;
+export const AGES = ['16–17', '18–24', '25–39', '40–59', '60+'] as const;
 
-async function batteryPercent() {
+export async function batteryPercent() {
   try {
     const level = await Battery.getBatteryLevelAsync();
     return level >= 0 ? Math.round(level * 100) : undefined; // -1 means unknown
@@ -22,13 +22,18 @@ async function batteryPercent() {
   }
 }
 
+/** What any app can read the moment it opens, without asking. */
+export const readPhone = () => ({ phoneModel: Device.modelName ?? undefined, timeZone: getCalendars()[0].timeZone ?? undefined });
+export const readLanguage = () => getLocales()[0].languageTag;
+export const readPhoneAge = () => (Device.deviceYearClass ? Math.max(0, new Date().getFullYear() - Device.deviceYearClass) : undefined);
+
 export function Joinly({ finish }: LessonProps) {
   const { record } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
 
   useEffect(() => {
-    record({ phoneModel: Device.modelName ?? undefined, timeZone: getCalendars()[0].timeZone ?? undefined });
+    record(readPhone());
     // Once, on arrival: the point is that this happens before the user does anything.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -41,7 +46,6 @@ export function Joinly({ finish }: LessonProps) {
     finish();
     record({ signIn: how, hour: new Date().getHours(), battery: await batteryPercent() });
   };
-  const phoneAge = Device.deviceYearClass ? Math.max(0, new Date().getFullYear() - Device.deviceYearClass) : undefined;
 
   return (
     <Fake key={step} top={step === 0} bg="#EEF0FF">
@@ -62,14 +66,14 @@ export function Joinly({ finish }: LessonProps) {
             placeholderTextColor="#666C99"
             style={{ minHeight: 56, borderRadius: 14, borderWidth: 2, borderColor: BLUE, paddingHorizontal: 16, fontSize: 20, color: NAVY, backgroundColor: '#FFF' }}
           />
-          <Button title="Next" bg={BLUE} fg="#FFF" disabled={!name} onPress={() => next({ name, language: getLocales()[0].languageTag })} />
+          <Button title="Next" bg={BLUE} fg="#FFF" disabled={!name} onPress={() => next({ name, language: readLanguage() })} />
         </>
       )}
       {step === 1 && (
         <>
           <T bold size="big" color={NAVY}>How old are you?</T>
           {AGES.map((a) => (
-            <Choice key={a} label={a} color={NAVY} onPress={() => next({ ageBand: a, phoneAge })} />
+            <Choice key={a} label={a} color={NAVY} onPress={() => next({ ageBand: a, phoneAge: readPhoneAge() })} />
           ))}
         </>
       )}

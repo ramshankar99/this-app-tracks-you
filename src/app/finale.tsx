@@ -13,9 +13,9 @@ const STEPS = [Reveal, Check, Who, TakeBack, Erase];
 type StepProps = { next: () => void };
 
 export default function Finale() {
-  const { allDone } = useStore();
+  const { hasProfile } = useStore();
   const [step, setStep] = useState(0);
-  if (!allDone && step < STEPS.length - 1) return <Redirect href="/" />;
+  if (!hasProfile && step < STEPS.length - 1) return <Redirect href="/" />;
   const Step = STEPS[step];
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: INK }}>
@@ -43,7 +43,37 @@ function Reveal({ next }: StepProps) {
       <Silhouette guesses={guesses} />
       <T size="mid">{portrait(guesses)}</T>
       <T color={DIM}>All from a few taps and what your phone gives away for free.</T>
+      <Gaps />
     </Page>
+  );
+}
+
+/** Apps not played in full, each a way to fill in more of the profile. */
+function Gaps() {
+  const { done, quick, dispatch } = useStore();
+  const gaps = LESSONS.filter((l) => !done.includes(l.id));
+  if (!gaps.length) return null;
+  return (
+    <View style={{ borderTopWidth: 1, borderColor: LINE, paddingTop: 16, gap: 10 }}>
+      <T bold size="mid" accessibilityRole="header">{quick ? 'Let it look closer' : 'Gaps to fill'}</T>
+      {gaps.map((l) => (
+        <Pressable
+          key={l.id}
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${l.app}. ${quick ? 'One question answered.' : 'Skipped.'} It shows ${l.adds}.`}
+          onPress={() => {
+            dispatch({ type: 'enter', lesson: l.id });
+            router.push({ pathname: '/lesson/[id]', params: { id: l.id } });
+          }}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, padding: 12, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: LINE, opacity: pressed ? 0.7 : 1 })}>
+          <T size="big" maxFontSizeMultiplier={1.3}>{l.emoji}</T>
+          <View style={{ flex: 1 }}>
+            <T bold>{l.app}</T>
+            <T size="small" color={DIM}>{`${quick ? 'One question so far.' : 'Skipped.'} Shows ${l.adds}.`}</T>
+          </View>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
@@ -139,8 +169,8 @@ function TakeBack({ next }: StepProps) {
 }
 
 function Erase() {
-  const { guesses, allDone, dispatch } = useStore();
-  if (!allDone) {
+  const { guesses, hasProfile, dispatch } = useStore();
+  if (!hasProfile) {
     return (
       <Page title="Who are you?" action={<Button title="Start again" onPress={() => router.dismissTo('/')} />}>
         <Silhouette guesses={[]} />
