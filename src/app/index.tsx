@@ -3,6 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EyeButton, EyeIcon } from '../components/Eye';
+import { KeepToggle } from '../components/KeepToggle';
 import { ACID, Button, DIM, INK, LINE, PANEL, PAPER, T } from '../components/ui';
 import { LESSONS } from '../content/lessons.ts';
 import { useStore } from '../state';
@@ -26,7 +27,7 @@ function Promise() {
       <View style={{ gap: 14 }}>
         <T bold size="huge" accessibilityRole="header">This app tracks you.</T>
         <T size="mid">Not really. It shows what other apps can work out about you from almost nothing.</T>
-        <T size="mid">Everything stays on this phone. Nothing is saved. Close the app and it forgets you.</T>
+        <T size="mid">Everything stays on this phone. Close the app and it forgets you, unless you ask it to remember.</T>
       </View>
       <View style={{ gap: 10 }}>
         <Button title="Try all six apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
@@ -77,6 +78,7 @@ function Lessons() {
       {hasProfile
         ? <Button title={allDone ? 'Meet you' : 'See my profile so far'} onPress={() => router.push('/finale')} />
         : <Button title="Short on time? One minute version" quiet fg={PAPER} onPress={() => openQuick(dispatch)} />}
+      <KeepToggle />
     </ScrollView>
   );
 }

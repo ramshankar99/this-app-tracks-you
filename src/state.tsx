@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 
 import { LESSONS } from './content/lessons.ts';
 import { guessesFrom, type Guess } from './content/rules.ts';
 import { SIGNALS, type SignalId, type Signals } from './content/signals.ts';
+import { forget, load, save, type Saved } from './save';
 
-// Everything lives here, in memory. Closing the app erases it.
+// Everything lives here, in memory. Closing the app erases it, unless the user turned on `keep`.
 type State = {
   started: boolean;
   signals: Signals;
@@ -14,6 +15,8 @@ type State = {
   before: Signals | null; // what was known before the open lesson, to go back to if it is left early
   told: string[]; // guess ids already shown in a "What it knows now"
   eyeOpen: boolean;
+  keep: boolean; // save finished lessons on this phone
+  trouble: string | null; // saving or deleting failed, in words for the user
 };
 
 type Action =
@@ -25,9 +28,12 @@ type Action =
   | { type: 'finishQuick' }
   | { type: 'leave' }
   | { type: 'eye'; open: boolean }
+  | { type: 'keep'; on: boolean }
+  | { type: 'restore'; saved: Saved }
+  | { type: 'trouble'; text: string }
   | { type: 'erase' };
 
-const EMPTY: State = { started: false, signals: {}, queue: [], done: [], quick: false, before: null, told: [], eyeOpen: false };
+const EMPTY: State = { started: false, signals: {}, queue: [], done: [], quick: false, before: null, told: [], eyeOpen: false, keep: false, trouble: null };
 
 function reducer(state: State, a: Action): State {
   switch (a.type) {
@@ -58,6 +64,12 @@ function reducer(state: State, a: Action): State {
       return state.before ? { ...state, queue: [], signals: state.before, before: null } : state;
     case 'eye':
       return { ...state, eyeOpen: a.open };
+    case 'keep':
+      return { ...state, keep: a.on, trouble: null };
+    case 'restore':
+      return { ...EMPTY, ...a.saved, started: true, keep: true };
+    case 'trouble':
+      return { ...state, keep: false, trouble: a.text };
     case 'erase':
       return EMPTY;
   }
@@ -77,6 +89,24 @@ const Ctx = createContext<Store | null>(null);
 
 export function Provider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, EMPTY);
+  const [loaded, setLoaded] = useState(false);
+  const { keep, before, signals, done, quick, told } = state;
+
+  useEffect(() => {
+    load().then((saved) => {
+      if (saved) dispatch({ type: 'restore', saved });
+      setLoaded(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (!loaded || !keep || before) return; // an open lesson is not saved until it is finished
+    save({ signals, done, quick, told }).catch(() => dispatch({ type: 'trouble', text: 'Saving failed. Closing the app erases everything new.' }));
+  }, [loaded, keep, before, signals, done, quick, told]);
+  useEffect(() => {
+    if (!loaded || keep) return;
+    forget().catch(() => dispatch({ type: 'trouble', text: 'The saved copy could not be deleted. Delete the app to remove it.' }));
+  }, [loaded, keep]);
+
   const store = useMemo<Store>(
     () => ({
       ...state,
@@ -90,7 +120,7 @@ export function Provider({ children }: { children: ReactNode }) {
     }),
     [state],
   );
-  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+  return loaded ? <Ctx.Provider value={store}>{children}</Ctx.Provider> : null;
 }
 
 export const useStore = () => useContext(Ctx)!;

@@ -7,7 +7,8 @@ Short on time? The one-minute version asks one question from each app and goes s
 ## The promise
 
 - No network code, accounts, analytics or permission prompts.
-- Everything is held in memory. Closing the app erases it.
+- Everything stays on the phone. By default it is held in memory, and closing the app erases it.
+- "Remember me on this phone" is off until you turn it on. It saves finished lessons on the phone only, and is left out of cloud backups. Turning it off, or "Erase me", deletes the saved copy.
 - It never guesses health conditions, sexuality, religion, politics, ethnicity or immigration status.
 
 ## Run it
@@ -44,6 +45,7 @@ npm run typecheck
 | `src/components/lessons/` | One file per fake app |
 | `src/app/quick.tsx` | The one-minute version |
 | `src/state.tsx` | All state, in memory |
+| `src/save.ts` | The optional save, the only thing written to the phone |
 
 ## Add a rule
 
