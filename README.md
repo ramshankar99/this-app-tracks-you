@@ -1,0 +1,58 @@
+# This App Tracks You
+
+It doesn't. It walks you through six tiny fake apps, points out what each tap gives away, then shows the profile it built and who would want it.
+
+## The promise
+
+- No network code, accounts, analytics or permission prompts.
+- Everything is held in memory. Closing the app erases it.
+- It never guesses health conditions, sexuality, religion, politics, ethnicity or immigration status.
+
+## Run it
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+Scan the QR code with Expo Go (SDK 58). `npm run web` is handy for a quick look, but it can't read the phone model.
+
+If your store version of Expo Go doesn't support SDK 58 yet, use a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
+
+## Check it
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```
+
+## How it fits together
+
+| File | What it holds |
+|---|---|
+| `src/content/signals.ts` | Everything the app can notice, with the chip text |
+| `src/content/rules.ts` | Rules that turn signals into guesses |
+| `src/content/finale.ts` | Who would use the profile, and how to protect yourself |
+| `src/components/lessons/` | One file per fake app |
+| `src/state.tsx` | All state, in memory |
+
+## Add a rule
+
+Add an entry to `RULES` in `src/content/rules.ts`:
+
+```ts
+{ id: 'cafe-evenings', group: 'evening', label: 'Evenings', from: [3], confidence: 'hunch',
+  when: (s) => s.at18 === 'cafe',
+  guess: () => 'You like to unwind with a coffee.',
+  because: () => 'You are at Café Row at 6pm.' },
+```
+
+- `when` must check every signal that `guess` and `because` use.
+- `from` lists the lessons the evidence comes from.
+- Only the first matching rule in a `group` is shown, so put stronger rules first.

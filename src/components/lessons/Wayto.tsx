@@ -1,0 +1,61 @@
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { PLACES, type PlaceId } from '../../content/signals.ts';
+import { useStopwatch, useStore } from '../../state';
+import { T } from '../ui';
+import { Fake, type LessonProps } from './kit';
+
+const GREEN = '#0A4A2F';
+const ASK = [
+  { key: 'at9', text: '9am on a weekday' },
+  { key: 'at18', text: '6pm on a weekday' },
+  { key: 'at23', text: '11pm on a weekday' },
+  { key: 'sat', text: 'Saturday afternoon' },
+] as const;
+const PINS: PlaceId[] = ['hill', 'park', 'campus', 'gym', 'cafe', 'office', 'canal', 'shops', 'venue'];
+
+export function Wayto({ finish }: LessonProps) {
+  const { record } = useStore();
+  const lap = useStopwatch();
+  const total = useRef(0);
+  const [step, setStep] = useState(0);
+
+  const pick = (place: PlaceId) => {
+    total.current += lap();
+    const last = step === ASK.length - 1;
+    if (last) finish();
+    record({ [ASK[step].key]: place, mapSecs: last ? Math.max(1, Math.round(total.current / ASK.length)) : undefined });
+    if (!last) setStep(step + 1);
+  };
+
+  return (
+    <Fake bg="#DDF0DC">
+      <T bold color={GREEN}>wayto · pretend town</T>
+      <T bold size="big" color={GREEN}>{`Where are you at ${ASK[step].text}?`}</T>
+      <T color={GREEN}>Tap the closest match.</T>
+      <View style={{ backgroundColor: '#BFE0BD', borderRadius: 20, overflow: 'hidden', padding: 8 }}>
+        {/* two roads and a canal */}
+        <View style={{ position: 'absolute', left: '32%', top: 0, bottom: 0, width: 10, backgroundColor: '#FFF' }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, top: '32%', height: 10, backgroundColor: '#FFF' }} />
+        <View style={{ position: 'absolute', left: -20, right: -20, top: '64%', height: 18, backgroundColor: '#7CC4E8', transform: [{ rotate: '-4deg' }] }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          {PINS.map((id) => (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={PLACES[id].name}
+              onPress={() => pick(id)}
+              style={({ pressed }) => ({ width: '33.33%', minHeight: 112, padding: 4, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+              <View style={{ backgroundColor: '#FFF', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center' }}>
+                <T size="big" maxFontSizeMultiplier={1.2}>{PLACES[id].emoji}</T>
+                <T size="small" bold color={GREEN} maxFontSizeMultiplier={1.3} style={{ textAlign: 'center' }}>{PLACES[id].name}</T>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      <T color={GREEN}>{`${step + 1} of ${ASK.length}`}</T>
+    </Fake>
+  );
+}

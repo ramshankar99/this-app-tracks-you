@@ -1,0 +1,106 @@
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+
+import { LESSONS } from './content/lessons.ts';
+import { guessesFrom, type Guess } from './content/rules.ts';
+import { SIGNALS, type SignalId, type Signals } from './content/signals.ts';
+
+// Everything lives here, in memory. Closing the app erases it.
+type State = {
+  started: boolean;
+  signals: Signals;
+  queue: SignalId[]; // chips waiting to be shown, one at a time
+  done: number[];
+  told: string[]; // guess ids already shown in a "What it knows now"
+  eyeOpen: boolean;
+};
+
+type Action =
+  | { type: 'start' }
+  | { type: 'record'; signals: Signals }
+  | { type: 'chipSeen' }
+  | { type: 'finish'; lesson: number; told: string[] }
+  | { type: 'leave'; lesson: number }
+  | { type: 'eye'; open: boolean }
+  | { type: 'erase' };
+
+const EMPTY: State = { started: false, signals: {}, queue: [], done: [], told: [], eyeOpen: false };
+
+function reducer(state: State, a: Action): State {
+  switch (a.type) {
+    case 'start':
+      return { ...state, started: true };
+    case 'record': {
+      const known = Object.entries(a.signals).filter(([, v]) => v !== undefined && v !== null);
+      return {
+        ...state,
+        signals: { ...state.signals, ...Object.fromEntries(known) },
+        queue: [...state.queue, ...known.map(([id]) => id as SignalId)],
+      };
+    }
+    case 'chipSeen':
+      return { ...state, queue: state.queue.slice(1) };
+    case 'finish':
+      return { ...state, done: [...new Set([...state.done, a.lesson])], told: [...state.told, ...a.told] };
+    case 'leave': // an unfinished lesson leaves nothing behind
+      if (state.done.includes(a.lesson)) return state;
+      return {
+        ...state,
+        queue: [],
+        signals: Object.fromEntries(Object.entries(state.signals).filter(([id]) => SIGNALS[id as SignalId].lesson !== a.lesson)),
+      };
+    case 'eye':
+      return { ...state, eyeOpen: a.open };
+    case 'erase':
+      return EMPTY;
+  }
+}
+
+type Store = State & {
+  guesses: Guess[];
+  count: number;
+  allDone: boolean;
+  paused: boolean; // a chip or the Eye covers the lesson
+  dispatch: (a: Action) => void;
+  record: (signals: Signals) => void;
+};
+
+const Ctx = createContext<Store | null>(null);
+
+export function Provider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, EMPTY);
+  const store = useMemo<Store>(
+    () => ({
+      ...state,
+      guesses: guessesFrom(state.signals),
+      count: Object.keys(state.signals).length - state.queue.length,
+      allDone: state.done.length === LESSONS.length,
+      paused: state.queue.length > 0 || state.eyeOpen,
+      dispatch,
+      record: (signals) => dispatch({ type: 'record', signals }),
+    }),
+    [state],
+  );
+  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+}
+
+export const useStore = () => useContext(Ctx)!;
+
+/** Seconds since the last lap, not counting time spent on a chip or the Eye. Capped, in case the phone was put down. */
+export function useStopwatch() {
+  const { paused } = useStore();
+  const t = useRef({ total: 0, since: 0 });
+  useEffect(() => {
+    if (paused) return;
+    const timer = t.current;
+    timer.since = Date.now();
+    return () => {
+      timer.total += Date.now() - timer.since;
+    };
+  }, [paused]);
+  return function lap() {
+    const now = Date.now();
+    const ms = t.current.total + (now - t.current.since);
+    t.current = { total: 0, since: now };
+    return Math.min(ms / 1000, 60);
+  };
+}
