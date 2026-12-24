@@ -10,44 +10,52 @@ type State = {
   signals: Signals;
   queue: SignalId[]; // chips waiting to be shown, one at a time
   done: number[];
+  quick: boolean; // finished the quick version
+  before: Signals | null; // what was known before the open lesson, to go back to if it is left early
   told: string[]; // guess ids already shown in a "What it knows now"
   eyeOpen: boolean;
 };
 
 type Action =
   | { type: 'start' }
-  | { type: 'record'; signals: Signals }
+  | { type: 'enter'; lesson?: number } // no lesson means the quick version
+  | { type: 'record'; signals: Signals; show?: SignalId[] } // show: which ones get a chip, if not all
   | { type: 'chipSeen' }
   | { type: 'finish'; lesson: number; told: string[] }
-  | { type: 'leave'; lesson: number }
+  | { type: 'finishQuick' }
+  | { type: 'leave' }
   | { type: 'eye'; open: boolean }
   | { type: 'erase' };
 
-const EMPTY: State = { started: false, signals: {}, queue: [], done: [], told: [], eyeOpen: false };
+const EMPTY: State = { started: false, signals: {}, queue: [], done: [], quick: false, before: null, told: [], eyeOpen: false };
 
 function reducer(state: State, a: Action): State {
   switch (a.type) {
     case 'start':
       return { ...state, started: true };
+    case 'enter': // a lesson replaces what the quick version learned from the same app
+      return {
+        ...state,
+        before: state.signals,
+        signals: Object.fromEntries(Object.entries(state.signals).filter(([id]) => SIGNALS[id as SignalId].lesson !== a.lesson)),
+      };
     case 'record': {
+      if (!state.before) return state; // a late reading from a lesson that was already left
       const known = Object.entries(a.signals).filter(([, v]) => v !== undefined && v !== null);
       return {
         ...state,
         signals: { ...state.signals, ...Object.fromEntries(known) },
-        queue: [...state.queue, ...known.map(([id]) => id as SignalId)],
+        queue: [...state.queue, ...known.map(([id]) => id as SignalId).filter((id) => !a.show || a.show.includes(id))],
       };
     }
     case 'chipSeen':
       return { ...state, queue: state.queue.slice(1) };
     case 'finish':
-      return { ...state, done: [...new Set([...state.done, a.lesson])], told: [...state.told, ...a.told] };
+      return { ...state, before: null, done: [...new Set([...state.done, a.lesson])], told: [...state.told, ...a.told] };
+    case 'finishQuick':
+      return { ...state, before: null, quick: true };
     case 'leave': // an unfinished lesson leaves nothing behind
-      if (state.done.includes(a.lesson)) return state;
-      return {
-        ...state,
-        queue: [],
-        signals: Object.fromEntries(Object.entries(state.signals).filter(([id]) => SIGNALS[id as SignalId].lesson !== a.lesson)),
-      };
+      return state.before ? { ...state, queue: [], signals: state.before, before: null } : state;
     case 'eye':
       return { ...state, eyeOpen: a.open };
     case 'erase':
@@ -59,9 +67,10 @@ type Store = State & {
   guesses: Guess[];
   count: number;
   allDone: boolean;
+  hasProfile: boolean; // finished at least one lesson, or the quick version
   paused: boolean; // a chip or the Eye covers the lesson
   dispatch: (a: Action) => void;
-  record: (signals: Signals) => void;
+  record: (signals: Signals, show?: SignalId[]) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -74,9 +83,10 @@ export function Provider({ children }: { children: ReactNode }) {
       guesses: guessesFrom(state.signals),
       count: Object.keys(state.signals).length - state.queue.length,
       allDone: state.done.length === LESSONS.length,
+      hasProfile: state.quick || state.done.length > 0,
       paused: state.queue.length > 0 || state.eyeOpen,
       dispatch,
-      record: (signals) => dispatch({ type: 'record', signals }),
+      record: (signals, show) => dispatch({ type: 'record', signals, show }),
     }),
     [state],
   );

@@ -34,28 +34,34 @@ export function Wayto({ finish }: LessonProps) {
       <T bold color={GREEN}>wayto · pretend town</T>
       <T bold size="big" color={GREEN}>{`Where are you ${ASK[step].text}?`}</T>
       <T color={GREEN}>Tap the closest match.</T>
-      <View style={{ backgroundColor: '#BFE0BD', borderRadius: 20, overflow: 'hidden', padding: 8 }}>
-        {/* two roads and a canal */}
-        <View style={{ position: 'absolute', left: '32%', top: 0, bottom: 0, width: 10, backgroundColor: '#FFF' }} />
-        <View style={{ position: 'absolute', left: 0, right: 0, top: '32%', height: 10, backgroundColor: '#FFF' }} />
-        <View style={{ position: 'absolute', left: -20, right: -20, top: '64%', height: 18, backgroundColor: '#7CC4E8', transform: [{ rotate: '-4deg' }] }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {PINS.map((id) => (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityLabel={PLACES[id].name}
-              onPress={() => pick(id)}
-              style={({ pressed }) => ({ width: '33.33%', minHeight: 112, padding: 4, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-              <View style={{ backgroundColor: '#FFF', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center' }}>
-                <T size="big" maxFontSizeMultiplier={1.2}>{PLACES[id].emoji}</T>
-                <T size="small" bold color={GREEN} maxFontSizeMultiplier={1.3} style={{ textAlign: 'center' }}>{PLACES[id].name}</T>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-      </View>
+      <TownMap onPick={pick} />
       <T color={GREEN}>{`${step + 1} of ${ASK.length}`}</T>
     </Fake>
+  );
+}
+
+export function TownMap({ onPick }: { onPick: (place: PlaceId) => void }) {
+  return (
+    <View style={{ backgroundColor: '#BFE0BD', borderRadius: 20, overflow: 'hidden', padding: 8 }}>
+      {/* two roads and a canal */}
+      <View style={{ position: 'absolute', left: '32%', top: 0, bottom: 0, width: 10, backgroundColor: '#FFF' }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: '32%', height: 10, backgroundColor: '#FFF' }} />
+      <View style={{ position: 'absolute', left: -20, right: -20, top: '64%', height: 18, backgroundColor: '#7CC4E8', transform: [{ rotate: '-4deg' }] }} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {PINS.map((id) => (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityLabel={PLACES[id].name}
+            onPress={() => onPick(id)}
+            style={({ pressed }) => ({ width: '33.33%', minHeight: 112, padding: 4, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+            <View style={{ backgroundColor: '#FFF', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center' }}>
+              <T size="big" maxFontSizeMultiplier={1.2}>{PLACES[id].emoji}</T>
+              <T size="small" bold color={GREEN} maxFontSizeMultiplier={1.3} style={{ textAlign: 'center' }}>{PLACES[id].name}</T>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }

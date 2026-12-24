@@ -2,6 +2,8 @@
 
 It doesn't. It walks you through six tiny fake apps, points out what each tap gives away, then shows the profile it built and who would want it.
 
+Short on time? The one-minute version asks one question from each app and goes straight to the profile. You can also see the profile after any app, and fill in the gaps from there.
+
 ## The promise
 
 - No network code, accounts, analytics or permission prompts.
@@ -40,6 +42,7 @@ npm run typecheck
 | `src/content/rules.ts` | Rules that turn signals into guesses |
 | `src/content/finale.ts` | Who would use the profile, and how to protect yourself |
 | `src/components/lessons/` | One file per fake app |
+| `src/app/quick.tsx` | The one-minute version |
 | `src/state.tsx` | All state, in memory |
 
 ## Add a rule

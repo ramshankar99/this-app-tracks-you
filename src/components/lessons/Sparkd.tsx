@@ -8,7 +8,7 @@ import { Choice, Fake, type LessonProps } from './kit';
 
 const PLUM = '#6B0F36';
 const PINK = '#C01A5B';
-const PLANS = [
+export const PLANS = [
   { plan: 'party', emoji: '🎉', label: 'A full house' },
   { plan: 'trip', emoji: '🎒', label: 'An unplanned trip' },
   { plan: 'quiet', emoji: '🛋️', label: 'A quiet night in' },
@@ -28,7 +28,8 @@ export function Sparkd({ finish }: LessonProps) {
   const lap = useStopwatch();
   const [step, setStep] = useState(0);
   const log = useRef<{ name: string; energy: Energy; secs: number; liked: boolean }[]>([]);
-  const young = signals.ageBand === '16–17'; // under 18, this is a hobby app and not a dating app
+  // Under 18, or if Joinly was skipped and the age is unknown, this is a hobby app and not a dating app.
+  const young = !signals.ageBand || signals.ageBand === '16–17';
   const wants = young ? ['New friends', 'A study buddy', 'Not sure yet'] : ['Something serious', 'Something relaxed', 'New friends', 'Not sure yet'];
   const person = PEOPLE[step - 2];
 

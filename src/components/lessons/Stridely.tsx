@@ -5,7 +5,7 @@ import { T } from '../ui';
 import { Choice, Fake, type LessonProps } from './kit';
 
 const TEAL = '#063B49';
-const BEDS = [
+export const BEDS = [
   { bedtime: 22, emoji: '🌇', label: 'Before 10pm' },
   { bedtime: 24, emoji: '🌙', label: '10pm to midnight' },
   { bedtime: 26, emoji: '🦉', label: 'After midnight' },
@@ -23,7 +23,7 @@ const GOALS = [
 ] as const;
 
 /** Hours past the stated bedtime. 0 if not late. Unknown for "after midnight", which has no clear end. */
-function lateBy(bedtime: 22 | 24 | 26, hour: number) {
+export function lateBy(bedtime: 22 | 24 | 26, hour: number) {
   if (bedtime === 26) return undefined;
   const h = hour < 5 ? hour + 24 : hour;
   return Math.max(0, h + 1 - bedtime);
