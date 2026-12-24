@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, View } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SIGNALS, chipFor } from '../content/signals.ts';
+import { buzz } from '../buzz';
 import { useStore } from '../state';
 import { ACID, Button, INK, T, useReducedMotion } from './ui';
 
@@ -31,6 +32,7 @@ function Chip() {
   const [hint] = useState(!hinted);
   useEffect(() => {
     hinted = true;
+    buzz();
   }, []);
   const [open, setOpen] = useState(false);
   const [shownAt] = useState(() => Date.now());
