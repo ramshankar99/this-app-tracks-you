@@ -51,7 +51,7 @@ export function Dateish({ finish }: LessonProps) {
     record({
       energy: none ? 'none' : gap >= 0.5 ? 'out' : gap <= -0.5 ? 'in' : 'mixed',
       slowest: stood ? { name: top.name, secs: Math.round(top.secs), liked: top.liked } : undefined,
-    });
+    }, [stood ? 'slowest' : 'energy']);
   };
 
   return (

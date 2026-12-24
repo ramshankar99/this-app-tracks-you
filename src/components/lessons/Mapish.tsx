@@ -25,7 +25,7 @@ export function Mapish({ finish }: LessonProps) {
     total.current += lap();
     const last = step === ASK.length - 1;
     if (last) finish();
-    record({ [ASK[step].key]: place, mapSecs: last ? Math.max(1, Math.round(total.current / ASK.length)) : undefined });
+    record({ [ASK[step].key]: place, mapSecs: last ? Math.max(1, Math.round(total.current / ASK.length)) : undefined }, ['mapSecs']);
     if (!last) setStep(step + 1);
   };
 

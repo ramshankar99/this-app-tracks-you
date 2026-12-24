@@ -14,6 +14,7 @@ import { TownMap } from '../components/lessons/Mapish';
 import { Choice, Fake } from '../components/lessons/kit';
 import { INK, T } from '../components/ui';
 import { LESSONS } from '../content/lessons.ts';
+import { guessesFrom } from '../content/rules.ts';
 import type { SignalId, Signals } from '../content/signals.ts';
 import { useStore } from '../state';
 
@@ -27,16 +28,16 @@ export default function QuickScreen() {
   return started && entered ? <Quick /> : <Redirect href="/" />;
 }
 
-/** The most revealing question from six of the apps, one chip each, then straight to the profile. */
+/** The most revealing question from six of the apps, one guess each, then straight to the profile. */
 function Quick() {
-  const { queue, record, dispatch } = useStore();
+  const { queue, signals: known, guesses, record, dispatch } = useStore();
   const [step, setStep] = useState(0);
   const over = step === QUESTIONS;
   const at = Math.min(step, QUESTIONS - 1); // the last question stays up behind its chip
   const { app, color } = LESSONS[at];
 
   // Leaving early, by any route, forgets the answers. The reducer ignores it once the quick version is done.
-  useEffect(() => () => dispatch({ type: 'leave' }), [dispatch]);
+  useEffect(() => () => dispatch({ type: 'leave', lesson: 0 }), [dispatch]);
   const ready = over && queue.length === 0;
   useEffect(() => {
     if (!ready) return;
@@ -45,18 +46,20 @@ function Quick() {
   }, [ready, dispatch]);
 
   const answer = (signals: Signals, show: SignalId[]) => {
-    record(signals, show);
+    // Show what the answer gave away, not the answer itself. Combined guesses come first.
+    const fresh = guessesFrom({ ...known, ...signals }).filter((g) => !guesses.some((old) => old.id === g.id));
+    record(signals, show, fresh[0]);
     setStep(step + 1);
   };
   const answerAge = (ageBand: Signals['ageBand']) => {
     const phone = readPhone();
     answer({ ageBand, ...phone, phoneAge: readPhoneAge(), language: readLanguage(), hour: new Date().getHours() }, [phone.phoneModel ? 'phoneModel' : 'timeZone']);
-    batteryPercent().then((battery) => record({ battery }, []));
+    batteryPercent().then((battery) => record({ battery }));
   };
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: INK }}>
-      <TopBar exit={{ label: 'Exit the quick version', onPress: () => router.back() }} />
+      <TopBar exit={{ text: 'Exit', label: 'Exit the quick version', onPress: () => router.back() }} />
       <View style={{ flex: 1 }} pointerEvents={over ? 'none' : 'auto'}>
         <Fake key={at} bg={BACKGROUNDS[at]}>
           <T bold color={color}>{`${app.toLowerCase()} · ${at + 1} of ${QUESTIONS}`}</T>

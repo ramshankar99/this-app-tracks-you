@@ -54,7 +54,7 @@ export function Scrollish({ finish }: LessonProps) {
       likes: liked,
       skim: last.secs < typical * 0.6 ? { topic: last.topic, secs: Math.round(last.secs) } : undefined,
       backTo: s.backTo,
-    });
+    }, stood || s.backTo ? ['linger', 'backTo'] : ['skim']);
   };
 
   return (

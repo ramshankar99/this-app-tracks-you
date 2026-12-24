@@ -30,7 +30,7 @@ export function Peoplish({ finish }: LessonProps) {
   const [chosen, setChosen] = useState<ContactId[]>([]);
 
   const upload = (contacts: 'all' | 'none') => {
-    record({ contacts });
+    record({ contacts }, ['contacts']);
     setStep(1);
   };
   return (

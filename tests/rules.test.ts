@@ -42,7 +42,7 @@ test('any missing signal is safe', () => {
         const gs = guessesFrom(cut);
         for (const g of gs) assert.doesNotMatch(g.guess + g.because, /undefined|null|NaN/);
         for (const b of BUYERS) assert.ok(useFor(b, gs).use);
-        assert.ok(portrait(gs));
+        assert.ok(portrait(gs).length >= 1);
       }
     }
   }

@@ -8,6 +8,7 @@ import { ACID, Button, INK, T, useReducedMotion } from './ui';
 
 // The chip opens and closes right under the thumb, so a quick double tap must not skip it or answer the next question.
 const GUARD_MS = 300;
+let hinted = false; // the tip about tapping anywhere is only needed once
 
 /** Shows the first queued signal and blocks the lesson underneath until just after it is dismissed. */
 export function NotedChip() {
@@ -23,10 +24,14 @@ export function NotedChip() {
 }
 
 function Chip() {
-  const { queue, signals, dispatch } = useStore();
+  const { queue, signals, insight, dispatch } = useStore();
   const id = queue[0];
-  const text = chipFor(id, signals);
-  const { silent, why, lesson } = SIGNALS[id];
+  const text = insight?.guess ?? chipFor(id, signals);
+  const { silent, why } = SIGNALS[id];
+  const [hint] = useState(!hinted);
+  useEffect(() => {
+    hinted = true;
+  }, []);
   const [open, setOpen] = useState(false);
   const [shownAt] = useState(() => Date.now());
   const reduced = useReducedMotion();
@@ -34,8 +39,8 @@ function Chip() {
   const [y] = useState(() => new Animated.Value(60));
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`Noted. ${text}`);
-  }, [text]);
+    AccessibilityInfo.announceForAccessibility(`Noted. ${text} ${insight?.because ?? ''}`);
+  }, [text, insight]);
   useEffect(() => {
     if (reduced) return y.setValue(0);
     const slide = Animated.spring(y, { toValue: 0, speed: 18, bounciness: 6, useNativeDriver: true });
@@ -53,7 +58,13 @@ function Chip() {
       <Pressable testID="chip-scrim" accessible={false} focusable={false} aria-hidden onPress={dismiss} style={StyleSheet.absoluteFill} />
       <Animated.View style={[styles.card, { paddingBottom: insets.bottom + 16, transform: [{ translateY: y }] }]}>
         <ScrollView style={{ flexGrow: 0, flexShrink: 1 }}>
-          <Pressable
+          {insight ? (
+            <View accessible style={{ gap: 4 }}>
+              <T mono size="small" color={INK}>IT GUESSED</T>
+              <T bold size="mid" color={INK}>{text}</T>
+              <T color={INK}>{insight.because}</T>
+            </View>
+          ) : <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${text} Why it matters`}
             accessibilityState={{ expanded: open }}
@@ -62,10 +73,10 @@ function Chip() {
             <T mono size="small" color={INK}>{silent ? 'NOTED, SILENTLY' : 'NOTED'}</T>
             <T bold size="mid" color={INK}>{text}</T>
             {open ? <T color={INK}>{why}</T> : <T color={INK} style={{ textDecorationLine: 'underline' }}>Why it matters</T>}
-          </Pressable>
+          </Pressable>}
         </ScrollView>
         <Button title="Okay" bg={INK} fg={ACID} onPress={dismiss} />
-        {lesson === 1 && <T size="small" color={INK} aria-hidden style={{ textAlign: 'center' }}>Or tap anywhere above.</T>}
+        {hint && <T size="small" color={INK} aria-hidden style={{ textAlign: 'center' }}>Or tap anywhere above.</T>}
       </Animated.View>
     </View>
   );

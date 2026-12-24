@@ -67,37 +67,32 @@ async function play(browser, url, viewport) {
   await okay();
   await page.getByLabel('First name').fill('Sam');
   await tap('Next', '25–39', 'Continue with');
-  await open('Continue');
 
+  await open('All apps');
   await open(/^Mapish/);
   const map = await shot('Four taps reveal your whole week');
   await tap(/^Office Park$/, /^Gym$/, /^Hill Houses$/, /^Park$/);
-  await open('Continue');
-
-  await open(/^Buyish/);
+  await open('Next: Buyish');
   await tap(/^City/, 'Dog bed', 'Buy now');
-  await open('Continue');
+  await open('All apps');
 
   await open(/^Snapish/);
   await tap('Only the ones');
   for (const photo of ['Dog walk', 'Workout', 'Sunset']) await page.getByRole('checkbox', { name: photo }).click();
   const photos = await shot('Photos say more than the picture');
   await tap('Share these', 'Friends');
-  await open('Continue');
-
-  await open(/^Peoplish/);
+  await open('Next: Peoplish');
   await tap('Share my 214');
   for (const name of ['Landlord', 'Vet']) await page.getByRole('checkbox', { name }).click();
   await tap('Next', 'A group chat');
   const knows = await shot('Small answers add up');
   await open('See my profile');
-  await pause(1200);
+  await pause(4500);
   const profile = await shot('Meet who it thinks you are');
 
   await open('Is that right?');
   while (await button('Skip').isVisible()) await button('Skip').click();
   await open('Who would');
-  await open(/An advertiser/);
   const who = await shot('See who would want it');
   await context.close();
   return [profile, noticed, map, photos, knows, who];

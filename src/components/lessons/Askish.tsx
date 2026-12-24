@@ -46,7 +46,7 @@ export function Askish({ finish }: LessonProps) {
         <>
           <T bold size="big" color={MIDNIGHT}>And your weekday alarm?</T>
           {ALARMS.map(({ alarm, label }) => (
-            <Choice key={alarm} label={label} color={MIDNIGHT} onPress={() => { record({ alarm, sleepLeft: sleepLeft(signals.bedtime, alarm) }); setStep(2); }} />
+            <Choice key={alarm} label={label} color={MIDNIGHT} onPress={() => { record({ alarm, sleepLeft: sleepLeft(signals.bedtime, alarm) }, ['sleepLeft']); setStep(2); }} />
           ))}
         </>
       )}

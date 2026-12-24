@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EyeButton, EyeIcon } from '../components/Eye';
 import { KeepToggle } from '../components/KeepToggle';
 import { PrivacyLink } from '../components/PrivacyLink';
+import { readPhone } from '../components/lessons/Joinish';
 import { ACID, Button, DIM, INK, LINE, PANEL, PAPER, T } from '../components/ui';
 import { LESSONS } from '../content/lessons.ts';
+import { cityOf, clock } from '../content/signals.ts';
 import { useStore } from '../state';
 
 export default function Home() {
@@ -23,20 +26,33 @@ const openQuick = (dispatch: Dispatch) => {
 function Promise() {
   const { dispatch } = useStore();
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, gap: 20, justifyContent: 'space-between' }}>
-      <EyeIcon size={120} />
-      <View style={{ gap: 14 }}>
-        <T bold size="huge" accessibilityRole="header">This app tracks you.</T>
-        <T size="mid">Not really. It shows what other apps can work out about you from almost nothing.</T>
-        <T size="mid">Everything stays on this phone. Close the app and it forgets you, unless you ask it to remember.</T>
-        <PrivacyLink />
-      </View>
-      <View style={{ gap: 10 }}>
+    <>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingVertical: 12, gap: 12, justifyContent: 'space-between' }}>
+        <EyeIcon size={96} />
+        <View style={{ gap: 14 }}>
+          <T bold size="huge" accessibilityRole="header">This app tracks you.</T>
+          <T size="mid">Not really. It shows what other apps can guess about you.</T>
+          <Noticed />
+          <T>Nothing leaves this phone.</T>
+          <PrivacyLink />
+        </View>
+      </ScrollView>
+      <View style={{ paddingHorizontal: 24, paddingVertical: 16, gap: 10 }}>
         <Button title="Try all nine apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
         <Button title="Watch me for a minute" onPress={() => { dispatch({ type: 'start' }); openQuick(dispatch); }} />
       </View>
-    </ScrollView>
+    </>
   );
+}
+
+/** The first surprise, before anything is tapped. */
+function Noticed() {
+  const [text] = useState(() => {
+    const { phoneModel, timeZone } = readPhone();
+    const time = `${clock(new Date().getHours())}${timeZone ? ` ${cityOf(timeZone)} time` : ''}`;
+    return `Already noticed: ${phoneModel ? `${phoneModel}, ` : ''}${time}.`;
+  });
+  return <T bold size="mid" color={ACID}>{text}</T>;
 }
 
 function Lessons() {
@@ -49,7 +65,7 @@ function Lessons() {
           <T bold size="big" accessibilityRole="header" style={{ flex: 1 }}>{allDone ? 'We have enough.' : 'Nine harmless apps'}</T>
           <EyeButton />
         </View>
-        {LESSONS.map((l) => {
+        {[...LESSONS].sort((a, b) => Number(done.includes(a.id)) - Number(done.includes(b.id))).map((l) => {
           const finished = done.includes(l.id);
           const open = !finished;
           const up = l === next; // any app can be opened, but this one stands out
@@ -74,7 +90,7 @@ function Lessons() {
                 <T size="small" color={up ? '#FFF' : DIM}>{finished ? l.teaches : l.kind}</T>
               </View>
               {finished && <T bold color={ACID}>✓</T>}
-              {open && <T bold color="#FFF">Open</T>}
+              {up && <T bold color="#FFF">Open</T>}
             </Pressable>
           );
         })}
