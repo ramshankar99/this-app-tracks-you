@@ -30,7 +30,7 @@ export function Wayto({ finish }: LessonProps) {
   };
 
   return (
-    <Fake bg="#DDF0DC">
+    <Fake key={step} bg="#DDF0DC">
       <T bold color={GREEN}>wayto · pretend town</T>
       <T bold size="big" color={GREEN}>{`Where are you ${ASK[step].text}?`}</T>
       <T color={GREEN}>Tap the closest match.</T>

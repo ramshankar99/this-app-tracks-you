@@ -54,7 +54,7 @@ export function Sparkd({ finish }: LessonProps) {
   };
 
   return (
-    <Fake bg="#FFE8F0">
+    <Fake key={step} bg="#FFE8F0">
       <T bold size="mid" color={PINK}>{young ? 'sparkd · hobby buddies' : 'sparkd'}</T>
       {step === 0 && (
         <>

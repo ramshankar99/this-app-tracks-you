@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Topic } from '../../content/signals.ts';
 import { useStopwatch, useStore } from '../../state';
@@ -22,6 +23,7 @@ export function Scrollr({ finish }: LessonProps) {
   const { record } = useStore();
   const lap = useStopwatch();
   const reduced = useReducedMotion();
+  const insets = useSafeAreaInsets();
   const list = useRef<ScrollViewInstance>(null);
   const seen = useRef({ at: 0, secs: POSTS.map(() => 0), backTo: undefined as Topic | undefined });
   const [height, setHeight] = useState(0);
@@ -90,7 +92,7 @@ export function Scrollr({ finish }: LessonProps) {
           </ScrollView>
         )}
       </View>
-      <View style={{ padding: 12, backgroundColor: '#17131F' }}>
+      <View style={{ padding: 12, paddingBottom: insets.bottom + 12, backgroundColor: '#17131F' }}>
         {at < POSTS.length - 1 ? (
           <Button
             title={at === 0 ? 'Scroll, like anything you enjoy' : 'Next post'}

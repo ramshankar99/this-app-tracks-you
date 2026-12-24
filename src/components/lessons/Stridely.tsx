@@ -33,7 +33,7 @@ export function Stridely({ finish }: LessonProps) {
   const { record } = useStore();
   const [step, setStep] = useState(0);
   return (
-    <Fake bg="#DDF5F7">
+    <Fake key={step} bg="#DDF5F7">
       <T bold size="mid" color="#0A6E86">stridely</T>
       {step === 0 && (
         <>

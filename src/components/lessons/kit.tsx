@@ -1,14 +1,22 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { T } from '../ui';
 
 export type LessonProps = { finish: () => void };
 
-/** The bright, scrollable body of a fake app. */
-export function Fake({ bg, children }: { bg: string; children: ReactNode }) {
+/**
+ * The bright, scrollable body of a fake app. Content sits at the bottom, under the thumb and next to the chip's button.
+ * Use `top` for a step with a text field, which the keyboard would cover. Give it a `key` per step so each one starts unscrolled.
+ */
+export function Fake({ bg, top, children }: { bg: string; top?: boolean; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 14 }} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={{ flex: 1, backgroundColor: bg }}
+      contentContainerStyle={{ flexGrow: 1, justifyContent: top ? 'flex-start' : 'flex-end', padding: 20, paddingBottom: insets.bottom + 20, gap: 14 }}
+      keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );
