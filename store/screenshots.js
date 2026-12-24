@@ -128,7 +128,7 @@ async function main() {
       fs.mkdirSync(path.join(OUT, store), { recursive: true });
       for (const [i, [caption, png]] of shots.entries()) {
         await render(browser, size, `
-          <div style="height:${bar}px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 ${w * 0.08}px;font-size:${w * 0.07}px;line-height:1.12;letter-spacing:-.02em">${caption}</div>
+          <div style="height:${bar}px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;padding:0 ${w * 0.08}px;font-size:${w * 0.07}px;line-height:1.12;letter-spacing:-.02em">${caption}</div>
           <img src="data:image/png;base64,${png.toString('base64')}" style="display:block;margin:0 auto;width:${inner}px;border-radius:${w * 0.06}px ${w * 0.06}px 0 0;border:${w * 0.004}px solid #3A3D36;border-bottom:0">`,
         path.join(OUT, store, `${i + 1}.png`));
       }
