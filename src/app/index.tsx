@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EyeButton, EyeIcon } from '../components/Eye';
 import { KeepToggle } from '../components/KeepToggle';
+import { PrivacyLink } from '../components/PrivacyLink';
 import { ACID, Button, DIM, INK, LINE, PANEL, PAPER, T } from '../components/ui';
 import { LESSONS } from '../content/lessons.ts';
 import { useStore } from '../state';
@@ -28,6 +29,7 @@ function Promise() {
         <T bold size="huge" accessibilityRole="header">This app tracks you.</T>
         <T size="mid">Not really. It shows what other apps can work out about you from almost nothing.</T>
         <T size="mid">Everything stays on this phone. Close the app and it forgets you, unless you ask it to remember.</T>
+        <PrivacyLink />
       </View>
       <View style={{ gap: 10 }}>
         <Button title="Try all nine apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
@@ -77,6 +79,7 @@ function Lessons() {
           );
         })}
         <KeepToggle />
+        <PrivacyLink />
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingVertical: 12 }}>
         {hasProfile

@@ -36,7 +36,7 @@ function readPhotos(ids: string[]) {
   return { photoPlace, photoTime };
 }
 
-export function Snaply({ finish }: LessonProps) {
+export function Snapish({ finish }: LessonProps) {
   const { record } = useStore();
   const [step, setStep] = useState(0);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -47,10 +47,10 @@ export function Snaply({ finish }: LessonProps) {
   };
   return (
     <Fake key={step} bg="#F1EAFE">
-      <T bold size="mid" color={PURPLE}>snaply</T>
+      <T bold size="mid" color={PURPLE}>snapish</T>
       {step === 0 && (
         <>
-          <T bold size="big" color={VIOLET}>Let Snaply see your photos?</T>
+          <T bold size="big" color={VIOLET}>Let Snapish see your photos?</T>
           <T color={VIOLET}>Pretend question. Your real photos are never opened.</T>
           <Button title="Allow all photos" bg={PURPLE} fg="#FFF" onPress={() => allow('all')} />
           <Button title="Only the ones I choose" quiet fg={VIOLET} onPress={() => allow('some')} />

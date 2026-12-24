@@ -19,7 +19,7 @@ const GIFTS = [
 ] as const;
 const TIMER = 15;
 
-export function Cartly({ finish }: LessonProps) {
+export function Buyish({ finish }: LessonProps) {
   const { record } = useStore();
   const lap = useStopwatch();
   const [step, setStep] = useState(0);
@@ -27,7 +27,7 @@ export function Cartly({ finish }: LessonProps) {
 
   return (
     <Fake key={step} bg="#FFF1E6">
-      <T bold size="mid" color={ORANGE}>cartly</T>
+      <T bold size="mid" color={ORANGE}>buyish</T>
       {step === 0 && (
         <>
           <T bold size="big" color={RUST}>You need a backpack. Pick one.</T>

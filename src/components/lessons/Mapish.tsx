@@ -15,7 +15,7 @@ const ASK = [
 ] as const;
 const PINS: PlaceId[] = ['hill', 'park', 'campus', 'gym', 'cafe', 'office', 'canal', 'shops', 'venue'];
 
-export function Wayto({ finish }: LessonProps) {
+export function Mapish({ finish }: LessonProps) {
   const { record } = useStore();
   const lap = useStopwatch();
   const total = useRef(0);
@@ -31,7 +31,7 @@ export function Wayto({ finish }: LessonProps) {
 
   return (
     <Fake key={step} bg="#DDF0DC">
-      <T bold color={GREEN}>wayto · pretend town</T>
+      <T bold color={GREEN}>mapish · pretend town</T>
       <T bold size="big" color={GREEN}>{`Where are you ${ASK[step].text}?`}</T>
       <T color={GREEN}>Tap the closest match.</T>
       <TownMap onPick={pick} />

@@ -16,7 +16,7 @@ export type Rule = {
 export type Guess = Pick<Rule, 'id' | 'group' | 'label' | 'from' | 'confidence'> & { guess: string; because: string };
 
 const isHome = (p?: PlaceId) => !!p && !!PLACES[p].home;
-const place = (p?: PlaceId) => PLACES[p!].name;
+const place = (p?: PlaceId) => `${p === 'gym' || p === 'park' || p === 'shops' ? 'the ' : ''}${PLACES[p!].name}`;
 const late = (h?: number) => h !== undefined && (h >= 23 || h < 5);
 const into = (s: Signals, t: Topic) => !!s.likes?.includes(t) || s.linger?.topic === t;
 const careful = (s: Signals) => s.tier === 'low' || s.compared === true;
@@ -141,7 +141,7 @@ export const RULES: Rule[] = [
   { id: 'fitness-fixed', group: 'fitness', label: 'Fitness', from: [3, 6], confidence: 'strong',
     when: (s) => s.activity === 'daily' && (s.sat === 'gym' || s.at18 === 'gym' || s.sat === 'park' || s.at18 === 'park'),
     guess: () => 'Exercise is a fixed part of your week.',
-    because: (s) => `You move daily, and your map shows the ${place(s.at18 === 'gym' || s.at18 === 'park' ? s.at18 : s.sat)}.` },
+    because: (s) => `You move daily, and your map shows ${place(s.at18 === 'gym' || s.at18 === 'park' ? s.at18 : s.sat)}.` },
   { id: 'fitness-daily', group: 'fitness', label: 'Fitness', from: [6], confidence: 'likely',
     when: (s) => s.activity === 'daily',
     guess: () => 'You stick to habits.',

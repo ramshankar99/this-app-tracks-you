@@ -27,12 +27,12 @@ const EVENING = [
   { nightAsk: 'lights', emoji: '💡', label: '“Turn everything off.”' },
 ] as const;
 
-export function Askly({ finish }: LessonProps) {
+export function Askish({ finish }: LessonProps) {
   const { record, signals } = useStore();
   const [step, setStep] = useState(0);
   return (
     <Fake key={step} bg="#E6ECF8">
-      <T bold size="mid" color={SLATE}>askly</T>
+      <T bold size="mid" color={SLATE}>askish</T>
       {step === 0 && (
         <>
           <T bold size="big" color={MIDNIGHT}>Good morning! What do you ask first?</T>

@@ -27,7 +27,7 @@ export const readPhone = () => ({ phoneModel: Device.modelName ?? undefined, tim
 export const readLanguage = () => getLocales()[0].languageTag;
 export const readPhoneAge = () => (Device.deviceYearClass ? Math.max(0, new Date().getFullYear() - Device.deviceYearClass) : undefined);
 
-export function Joinly({ finish }: LessonProps) {
+export function Joinish({ finish }: LessonProps) {
   const { record } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -49,7 +49,7 @@ export function Joinly({ finish }: LessonProps) {
 
   return (
     <Fake key={step} top={step === 0} bg="#EEF0FF">
-      <T bold size="big" color={BLUE}>joinly</T>
+      <T bold size="big" color={BLUE}>joinish</T>
       {step === 0 && (
         <>
           <T bold size="big" color={NAVY}>What should we call you?</T>

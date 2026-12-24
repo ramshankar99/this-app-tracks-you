@@ -24,7 +24,7 @@ const CLOSEST = [
   { closest: 'work', emoji: '💼', label: 'People from work' },
 ] as const;
 
-export function Peoply({ finish }: LessonProps) {
+export function Peoplish({ finish }: LessonProps) {
   const { record } = useStore();
   const [step, setStep] = useState(0);
   const [chosen, setChosen] = useState<ContactId[]>([]);
@@ -35,7 +35,7 @@ export function Peoply({ finish }: LessonProps) {
   };
   return (
     <Fake key={step} bg="#DFF5F0">
-      <T bold size="mid" color={JADE}>peoply</T>
+      <T bold size="mid" color={JADE}>peoplish</T>
       {step === 0 && (
         <>
           <T bold size="big" color={FOREST}>Find friends faster?</T>

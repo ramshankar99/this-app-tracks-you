@@ -23,12 +23,12 @@ const PEOPLE: Person[] = [
   { name: 'Remy', emoji: '🚐', about: 'Picks a road, then decides where to go.', energy: 'out' },
 ];
 
-export function Sparkd({ finish }: LessonProps) {
+export function Dateish({ finish }: LessonProps) {
   const { record, signals } = useStore();
   const lap = useStopwatch();
   const [step, setStep] = useState(0);
   const log = useRef<{ name: string; energy: Energy; secs: number; liked: boolean }[]>([]);
-  // Under 18, or if Joinly was skipped and the age is unknown, this is a hobby app and not a dating app.
+  // Under 18, or if Joinish was skipped and the age is unknown, this is a hobby app and not a dating app.
   const young = !signals.ageBand || signals.ageBand === '16–17';
   const wants = young ? ['New friends', 'A study buddy', 'Not sure yet'] : ['Something serious', 'Something relaxed', 'New friends', 'Not sure yet'];
   const person = PEOPLE[step - 2];
@@ -56,7 +56,7 @@ export function Sparkd({ finish }: LessonProps) {
 
   return (
     <Fake key={step} bg="#FFE8F0">
-      <T bold size="mid" color={PINK}>{young ? 'sparkd · hobby buddies' : 'sparkd'}</T>
+      <T bold size="mid" color={PINK}>{young ? 'dateish · hobby buddies' : 'dateish'}</T>
       {step === 0 && (
         <>
           <T bold size="big" color={PLUM}>Your ideal weekend?</T>

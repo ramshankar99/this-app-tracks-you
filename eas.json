@@ -1,0 +1,15 @@
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "STORE_BUILD": "1" }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": { "STORE_BUILD": "1" }
+    }
+  },
+  "submit": { "production": {} }
+}
