@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { BUYERS, PROTECT, portrait, shareable, useFor } from '../src/content/finale.ts';
 import { LESSONS } from '../src/content/lessons.ts';
+import { PRIVACY, PRIVACY_DATE } from '../src/content/privacy.ts';
 import { RULES, guessesFrom } from '../src/content/rules.ts';
 import { SIGNALS, chipFor, sleepLeft, type SignalId, type Signals } from '../src/content/signals.ts';
 
@@ -111,4 +113,17 @@ test('a shared picture never offers home, family or movements', () => {
       assert.ok(!g.guess.includes(s.name!));
     }
   }
+});
+
+test('store text fits the limits', () => {
+  const listing = readFileSync('store/listing.md', 'utf8');
+  const parts = [...listing.matchAll(/^## (.+) \((\d+)\)\n\n([\s\S]*?)(?=\n## .+ \(\d+\)\n|$(?![\s\S]))/gm)];
+  assert.equal(parts.length, 7);
+  for (const [, name, limit, text] of parts) assert.ok(text.trim().length <= Number(limit), `${name}: ${text.trim().length} of ${limit}`);
+});
+
+test('PRIVACY.md matches the policy in the app', () => {
+  const md = readFileSync('PRIVACY.md', 'utf8');
+  for (const { title, text } of PRIVACY) assert.ok(md.includes(`## ${title}\n\n${text}\n`), title);
+  assert.ok(md.includes(PRIVACY_DATE));
 });

@@ -5,21 +5,21 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GuessRow, TopBar } from '../../components/Eye';
 import { NotedChip } from '../../components/NotedChip';
-import { Askly } from '../../components/lessons/Askly';
-import { Cartly } from '../../components/lessons/Cartly';
-import { Joinly } from '../../components/lessons/Joinly';
-import { Peoply } from '../../components/lessons/Peoply';
-import { Scrollr } from '../../components/lessons/Scrollr';
-import { Snaply } from '../../components/lessons/Snaply';
-import { Sparkd } from '../../components/lessons/Sparkd';
-import { Stridely } from '../../components/lessons/Stridely';
-import { Wayto } from '../../components/lessons/Wayto';
+import { Askish } from '../../components/lessons/Askish';
+import { Buyish } from '../../components/lessons/Buyish';
+import { Joinish } from '../../components/lessons/Joinish';
+import { Peoplish } from '../../components/lessons/Peoplish';
+import { Scrollish } from '../../components/lessons/Scrollish';
+import { Snapish } from '../../components/lessons/Snapish';
+import { Dateish } from '../../components/lessons/Dateish';
+import { Fitish } from '../../components/lessons/Fitish';
+import { Mapish } from '../../components/lessons/Mapish';
 import { Button, DIM, INK, PAPER, T } from '../../components/ui';
 import { LESSONS, type Lesson } from '../../content/lessons.ts';
 import type { SignalId } from '../../content/signals.ts';
 import { useStore } from '../../state';
 
-const APPS = [Joinly, Scrollr, Wayto, Cartly, Sparkd, Stridely, Snaply, Peoply, Askly];
+const APPS = [Joinish, Scrollish, Mapish, Buyish, Dateish, Fitish, Snapish, Peoplish, Askish];
 const LAST: SignalId[] = ['signIn', 'likes', 'sat', 'timer', 'energy', 'goal', 'faces', 'closest', 'nightAsk'];
 
 export default function LessonScreen() {

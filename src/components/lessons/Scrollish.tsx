@@ -19,7 +19,7 @@ export const POSTS: { topic: Topic; emoji: string; text: string; bg: string }[] 
   { topic: 'Style', emoji: '🧥', text: 'One coat, seven outfits, zero ironing.', bg: '#A01E5A' },
 ];
 
-export function Scrollr({ finish }: LessonProps) {
+export function Scrollish({ finish }: LessonProps) {
   const { record } = useStore();
   const lap = useStopwatch();
   const reduced = useReducedMotion();

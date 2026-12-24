@@ -29,12 +29,12 @@ export function lateBy(bedtime: 22 | 24 | 26, hour: number) {
   return Math.max(0, h + 1 - bedtime);
 }
 
-export function Stridely({ finish }: LessonProps) {
+export function Fitish({ finish }: LessonProps) {
   const { record } = useStore();
   const [step, setStep] = useState(0);
   return (
     <Fake key={step} bg="#DDF5F7">
-      <T bold size="mid" color="#0A6E86">stridely</T>
+      <T bold size="mid" color="#0A6E86">fitish</T>
       {step === 0 && (
         <>
           <T bold size="big" color={TEAL}>When are you usually asleep?</T>

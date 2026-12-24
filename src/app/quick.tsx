@@ -5,12 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TopBar } from '../components/Eye';
 import { NotedChip } from '../components/NotedChip';
-import { Countdown } from '../components/lessons/Cartly';
-import { AGES, batteryPercent, readLanguage, readPhone, readPhoneAge } from '../components/lessons/Joinly';
-import { POSTS } from '../components/lessons/Scrollr';
-import { PLANS } from '../components/lessons/Sparkd';
-import { BEDS, lateBy } from '../components/lessons/Stridely';
-import { TownMap } from '../components/lessons/Wayto';
+import { Countdown } from '../components/lessons/Buyish';
+import { AGES, batteryPercent, readLanguage, readPhone, readPhoneAge } from '../components/lessons/Joinish';
+import { POSTS } from '../components/lessons/Scrollish';
+import { PLANS } from '../components/lessons/Dateish';
+import { BEDS, lateBy } from '../components/lessons/Fitish';
+import { TownMap } from '../components/lessons/Mapish';
 import { Choice, Fake } from '../components/lessons/kit';
 import { INK, T } from '../components/ui';
 import { LESSONS } from '../content/lessons.ts';
