@@ -39,7 +39,7 @@ export function Buyish({ finish }: LessonProps) {
               detail={history ? `$${b.price}. ${b.was}` : `$${b.price}`}
               color={RUST}
               onPress={() => {
-                record({ tier: b.tier, pickSecs: Math.max(1, Math.round(lap())), compared: history });
+                record({ tier: b.tier, pickSecs: Math.max(1, Math.round(lap())), compared: history }, ['compared']);
                 setStep(1);
               }}
             />
@@ -59,7 +59,7 @@ export function Buyish({ finish }: LessonProps) {
         <Countdown
           onEnd={(timer, timerSecs) => {
             finish();
-            record({ timer, timerSecs });
+            record({ timer, timerSecs }, ['timer']);
           }}
         />
       )}

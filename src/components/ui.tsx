@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, type PressableProps, type TextProps } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 
 export const INK = '#0B0C0A';
 export const PANEL = '#1A1C18';
@@ -52,6 +52,19 @@ export function useReducedMotion() {
     return () => sub.remove();
   }, []);
   return reduced;
+}
+
+/** Appears after `delay`. Its space is kept from the start, so nothing jumps. */
+export function FadeIn({ delay, style, children }: { delay: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const [opacity] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduced) return opacity.setValue(1);
+    const a = Animated.timing(opacity, { toValue: 1, delay, duration: 300, useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [delay, opacity, reduced]);
+  return <Animated.View style={[style, { opacity }]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({

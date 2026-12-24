@@ -88,9 +88,9 @@ export const PROTECT = [
     android: 'Settings › Security & privacy › Privacy › Permission manager › Microphone.' },
 ];
 
-/** The opening portrait: the four strongest guesses, read as one paragraph. */
+/** The opening portrait: the strongest guesses, one line each. */
 export const portrait = (guesses: Guess[]) =>
-  guesses.length ? guesses.slice(0, 4).map((g) => g.guess).join(' ') : 'We could not work you out. Well played.';
+  guesses.length ? guesses.slice(0, 4).map((g) => g.guess) : ['We could not work you out. Well played.'];
 
 // Where someone lives, who they live with and when they are out: funny in private, risky in a feed.
 const PRIVATE = ['where', 'home', 'housing', 'empty', 'work', 'weekend', 'regular', 'mornings', 'people', 'evenings', 'faces', 'closest'];

@@ -42,7 +42,7 @@ export function Snapish({ finish }: LessonProps) {
   const [chosen, setChosen] = useState<string[]>([]);
 
   const allow = (photoAccess: 'all' | 'some') => {
-    record({ photoAccess });
+    record({ photoAccess }, ['photoAccess']);
     setStep(1);
   };
   return (
@@ -84,7 +84,7 @@ export function Snapish({ finish }: LessonProps) {
             disabled={chosen.length < PICK}
             onPress={() => {
               const { photoPlace, photoTime } = readPhotos(chosen);
-              record({ photoPlace, photoTime });
+              record({ photoPlace, photoTime }, [photoPlace ? 'photoPlace' : 'photoTime']);
               setStep(2);
             }}
           />

@@ -39,7 +39,7 @@ export function Fitish({ finish }: LessonProps) {
         <>
           <T bold size="big" color={TEAL}>When are you usually asleep?</T>
           {BEDS.map(({ bedtime, ...c }) => (
-            <Choice key={bedtime} {...c} color={TEAL} onPress={() => { record({ bedtime, lateBy: lateBy(bedtime, new Date().getHours()) }); setStep(1); }} />
+            <Choice key={bedtime} {...c} color={TEAL} onPress={() => { record({ bedtime, lateBy: lateBy(bedtime, new Date().getHours()) }, ['lateBy']); setStep(1); }} />
           ))}
         </>
       )}

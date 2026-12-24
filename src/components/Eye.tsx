@@ -50,16 +50,14 @@ export function EyeButton() {
   );
 }
 
-/** Exit on the left, the Eye on the right. Without `exit`, only the Eye. */
-export function TopBar({ exit }: { exit?: { label: string; onPress: () => void } }) {
+/** The way out on the left, the Eye on the right. */
+export function TopBar({ exit, eye = true }: { exit: { text: string; label: string; onPress: () => void }; eye?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 4 }}>
-      {exit ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={exit.label} onPress={exit.onPress} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
-          <T>Exit</T>
-        </Pressable>
-      ) : <View style={{ width: 44 }} />}
-      <EyeButton />
+      <Pressable accessibilityRole="button" accessibilityLabel={exit.label} onPress={exit.onPress} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
+        <T>{exit.text}</T>
+      </Pressable>
+      {eye && <EyeButton />}
     </View>
   );
 }

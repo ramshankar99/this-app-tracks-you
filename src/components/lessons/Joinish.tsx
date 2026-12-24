@@ -4,7 +4,7 @@ import { getCalendars, getLocales } from 'expo-localization';
 import { useEffect, useState } from 'react';
 import { TextInput } from 'react-native';
 
-import type { Signals } from '../../content/signals.ts';
+import type { SignalId, Signals } from '../../content/signals.ts';
 import { useStore } from '../../state';
 import { Button, T } from '../ui';
 import { Choice, Fake, type LessonProps } from './kit';
@@ -33,18 +33,20 @@ export function Joinish({ finish }: LessonProps) {
   const [name, setName] = useState('');
 
   useEffect(() => {
-    record(readPhone());
+    const phoneAge = readPhoneAge();
+    record({ ...readPhone(), phoneAge }, [phoneAge === undefined ? 'timeZone' : 'phoneAge']);
     // Once, on arrival: the point is that this happens before the user does anything.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const next = (s: Signals) => {
-    record(s);
+  const next = (s: Signals, show?: SignalId[]) => {
+    record(s, show);
     setStep(step + 1);
   };
   const signIn = async (how: 'email' | 'social') => {
     finish();
-    record({ signIn: how, hour: new Date().getHours(), battery: await batteryPercent() });
+    const battery = await batteryPercent();
+    record({ signIn: how, hour: new Date().getHours(), battery }, [battery === undefined ? 'signIn' : 'battery']);
   };
 
   return (
@@ -66,14 +68,14 @@ export function Joinish({ finish }: LessonProps) {
             placeholderTextColor="#666C99"
             style={{ minHeight: 56, borderRadius: 14, borderWidth: 2, borderColor: BLUE, paddingHorizontal: 16, fontSize: 20, color: NAVY, backgroundColor: '#FFF' }}
           />
-          <Button title="Next" bg={BLUE} fg="#FFF" disabled={!name} onPress={() => next({ name, language: readLanguage() })} />
+          <Button title={name ? 'Next' : 'Skip'} bg={BLUE} fg="#FFF" onPress={() => next({ name: name || undefined, language: readLanguage() }, ['language'])} />
         </>
       )}
       {step === 1 && (
         <>
           <T bold size="big" color={NAVY}>How old are you?</T>
           {AGES.map((a) => (
-            <Choice key={a} label={a} color={NAVY} onPress={() => next({ ageBand: a, phoneAge: readPhoneAge() })} />
+            <Choice key={a} label={a} color={NAVY} onPress={() => next({ ageBand: a })} />
           ))}
         </>
       )}
