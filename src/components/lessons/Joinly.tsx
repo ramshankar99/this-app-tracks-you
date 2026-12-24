@@ -44,7 +44,7 @@ export function Joinly({ finish }: LessonProps) {
   const phoneAge = Device.deviceYearClass ? Math.max(0, new Date().getFullYear() - Device.deviceYearClass) : undefined;
 
   return (
-    <Fake bg="#EEF0FF">
+    <Fake key={step} top={step === 0} bg="#EEF0FF">
       <T bold size="big" color={BLUE}>joinly</T>
       {step === 0 && (
         <>

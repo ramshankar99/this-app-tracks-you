@@ -50,7 +50,7 @@ export function Cartly({ finish }: LessonProps) {
   };
 
   return (
-    <Fake bg="#FFF1E6">
+    <Fake key={step} bg="#FFF1E6">
       <T bold size="mid" color={ORANGE}>cartly</T>
       {step === 0 && (
         <>
