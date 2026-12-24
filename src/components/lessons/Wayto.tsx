@@ -8,10 +8,10 @@ import { Fake, type LessonProps } from './kit';
 
 const GREEN = '#0A4A2F';
 const ASK = [
-  { key: 'at9', text: '9am on a weekday' },
-  { key: 'at18', text: '6pm on a weekday' },
-  { key: 'at23', text: '11pm on a weekday' },
-  { key: 'sat', text: 'Saturday afternoon' },
+  { key: 'at9', text: 'at 9am on a weekday' },
+  { key: 'at18', text: 'at 6pm on a weekday' },
+  { key: 'at23', text: 'at 11pm on a weekday' },
+  { key: 'sat', text: 'on a Saturday afternoon' },
 ] as const;
 const PINS: PlaceId[] = ['hill', 'park', 'campus', 'gym', 'cafe', 'office', 'canal', 'shops', 'venue'];
 
@@ -32,7 +32,7 @@ export function Wayto({ finish }: LessonProps) {
   return (
     <Fake bg="#DDF0DC">
       <T bold color={GREEN}>wayto · pretend town</T>
-      <T bold size="big" color={GREEN}>{`Where are you at ${ASK[step].text}?`}</T>
+      <T bold size="big" color={GREEN}>{`Where are you ${ASK[step].text}?`}</T>
       <T color={GREEN}>Tap the closest match.</T>
       <View style={{ backgroundColor: '#BFE0BD', borderRadius: 20, overflow: 'hidden', padding: 8 }}>
         {/* two roads and a canal */}
