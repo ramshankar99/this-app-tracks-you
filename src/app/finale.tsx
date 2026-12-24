@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { buzz } from '../buzz';
 import { TopBar } from '../components/Eye';
 import { KeepToggle } from '../components/KeepToggle';
 import { Silhouette, revealMs } from '../components/Silhouette';
@@ -53,6 +54,11 @@ function Page({ title, low, children, action }: { title: string; low?: boolean; 
 
 function Reveal({ next }: StepProps) {
   const { guesses, signals } = useStore();
+  const [full] = useState(() => revealMs(guesses));
+  useEffect(() => {
+    const t = setTimeout(buzz, full); // as the last label lands
+    return () => clearTimeout(t);
+  }, [full]);
   return (
     <Page title={signals.name ? `Meet ${signals.name}` : 'Meet you'} action={<Button title="Is that right?" onPress={next} />}>
       <Silhouette guesses={guesses} />
