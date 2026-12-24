@@ -30,7 +30,7 @@ function Promise() {
         <T size="mid">Everything stays on this phone. Close the app and it forgets you, unless you ask it to remember.</T>
       </View>
       <View style={{ gap: 10 }}>
-        <Button title="Try all six apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
+        <Button title="Try all nine apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
         <Button title="Watch me for a minute" onPress={() => { dispatch({ type: 'start' }); openQuick(dispatch); }} />
       </View>
     </ScrollView>
@@ -41,44 +41,48 @@ function Lessons() {
   const { done, allDone, hasProfile, dispatch } = useStore();
   const next = LESSONS.find((l) => !done.includes(l.id));
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-        <T bold size="big" accessibilityRole="header" style={{ flex: 1 }}>{allDone ? 'We have enough.' : 'Six harmless apps'}</T>
-        <EyeButton />
+    <>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <T bold size="big" accessibilityRole="header" style={{ flex: 1 }}>{allDone ? 'We have enough.' : 'Nine harmless apps'}</T>
+          <EyeButton />
+        </View>
+        {LESSONS.map((l) => {
+          const finished = done.includes(l.id);
+          const open = !finished;
+          const up = l === next; // any app can be opened, but this one stands out
+          return (
+            <Pressable
+              key={l.id}
+              disabled={!open}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !open }}
+              accessibilityLabel={`${l.app}, ${l.kind}. ${finished ? `Done. ${l.teaches}` : 'Open'}`}
+              onPress={() => {
+                dispatch({ type: 'enter', lesson: l.id });
+                router.push({ pathname: '/lesson/[id]', params: { id: l.id } });
+              }}
+              style={({ pressed }) => ({
+                flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, minHeight: 76, borderRadius: 18,
+                backgroundColor: up ? l.color : PANEL, borderWidth: 1, borderColor: open ? l.color : LINE, opacity: pressed ? 0.8 : 1,
+              })}>
+              <T size="big" maxFontSizeMultiplier={1.3}>{l.emoji}</T>
+              <View style={{ flex: 1 }}>
+                <T bold color={up ? '#FFF' : undefined}>{l.app}</T>
+                <T size="small" color={up ? '#FFF' : DIM}>{finished ? l.teaches : l.kind}</T>
+              </View>
+              {finished && <T bold color={ACID}>✓</T>}
+              {open && <T bold color="#FFF">Open</T>}
+            </Pressable>
+          );
+        })}
+        <KeepToggle />
+      </ScrollView>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12 }}>
+        {hasProfile
+          ? <Button title={allDone ? 'Meet you' : 'See my profile so far'} onPress={() => router.push('/finale')} />
+          : <Button title="Short on time? One minute version" quiet fg={PAPER} onPress={() => openQuick(dispatch)} />}
       </View>
-      {LESSONS.map((l) => {
-        const finished = done.includes(l.id);
-        const open = !finished;
-        const up = l === next; // any app can be opened, but this one stands out
-        return (
-          <Pressable
-            key={l.id}
-            disabled={!open}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !open }}
-            accessibilityLabel={`${l.app}, ${l.kind}. ${finished ? `Done. ${l.teaches}` : 'Open'}`}
-            onPress={() => {
-              dispatch({ type: 'enter', lesson: l.id });
-              router.push({ pathname: '/lesson/[id]', params: { id: l.id } });
-            }}
-            style={({ pressed }) => ({
-              flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, minHeight: 76, borderRadius: 18,
-              backgroundColor: up ? l.color : PANEL, borderWidth: 1, borderColor: open ? l.color : LINE, opacity: pressed ? 0.8 : 1,
-            })}>
-            <T size="big" maxFontSizeMultiplier={1.3}>{l.emoji}</T>
-            <View style={{ flex: 1 }}>
-              <T bold color={up ? '#FFF' : undefined}>{l.app}</T>
-              <T size="small" color={up ? '#FFF' : DIM}>{finished ? l.teaches : l.kind}</T>
-            </View>
-            {finished && <T bold color={ACID}>✓</T>}
-            {open && <T bold color="#FFF">Open</T>}
-          </Pressable>
-        );
-      })}
-      {hasProfile
-        ? <Button title={allDone ? 'Meet you' : 'See my profile so far'} onPress={() => router.push('/finale')} />
-        : <Button title="Short on time? One minute version" quiet fg={PAPER} onPress={() => openQuick(dispatch)} />}
-      <KeepToggle />
-    </ScrollView>
+    </>
   );
 }

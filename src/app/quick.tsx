@@ -18,6 +18,8 @@ import type { SignalId, Signals } from '../content/signals.ts';
 import { useStore } from '../state';
 
 const BACKGROUNDS = ['#EEF0FF', '#F1E9FF', '#DDF0DC', '#FFF1E6', '#FFE8F0', '#DDF5F7'];
+// Only the first six apps, so it stays at about a minute.
+const QUESTIONS = BACKGROUNDS.length;
 
 export default function QuickScreen() {
   const { started, before } = useStore();
@@ -25,12 +27,12 @@ export default function QuickScreen() {
   return started && entered ? <Quick /> : <Redirect href="/" />;
 }
 
-/** The most revealing question from each app, one chip each, then straight to the profile. */
+/** The most revealing question from six of the apps, one chip each, then straight to the profile. */
 function Quick() {
   const { queue, record, dispatch } = useStore();
   const [step, setStep] = useState(0);
-  const over = step === LESSONS.length;
-  const at = Math.min(step, LESSONS.length - 1); // the last question stays up behind its chip
+  const over = step === QUESTIONS;
+  const at = Math.min(step, QUESTIONS - 1); // the last question stays up behind its chip
   const { app, color } = LESSONS[at];
 
   // Leaving early, by any route, forgets the answers. The reducer ignores it once the quick version is done.
@@ -57,7 +59,7 @@ function Quick() {
       <TopBar exit={{ label: 'Exit the quick version', onPress: () => router.back() }} />
       <View style={{ flex: 1 }} pointerEvents={over ? 'none' : 'auto'}>
         <Fake key={at} bg={BACKGROUNDS[at]}>
-          <T bold color={color}>{`${app.toLowerCase()} · ${at + 1} of ${LESSONS.length}`}</T>
+          <T bold color={color}>{`${app.toLowerCase()} · ${at + 1} of ${QUESTIONS}`}</T>
           {at === 0 && (
             <>
               <T bold size="big" color={INK}>How old are you?</T>
