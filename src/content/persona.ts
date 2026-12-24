@@ -64,47 +64,68 @@ function moment(s: Signals): Clue | undefined {
   if (s.hour !== undefined) return { emoji: '🕐', value: `Around ${clock(s.hour)}`, why: `You were here around ${clock(s.hour)}.` };
 }
 
-// Left out of the name and the shared picture: home, family, daily movements and where they are.
+// Left out of the name, the character and the shared picture: home, family, daily movements and where they are.
 const PRIVATE: SignalId[] = ['timeZone', 'name', 'at9', 'at18', 'at23', 'sat', 'gift', 'photoPlace', 'faces', 'names', 'closest', 'wakeAsk', 'alarm', 'sleepLeft', 'nightAsk'];
 export const publicPart = (s: Signals): Signals => Object.fromEntries(Object.entries(s).filter(([id]) => !PRIVATE.includes(id as SignalId)));
 
-const NOUNS: Record<Topic, string> = { Food: 'Foodie', Travel: 'Traveller', Pets: 'Pet Lover', Money: 'Planner', Fitness: 'Gym Fan', Home: 'Nester', Gaming: 'Gamer', Style: 'Trendsetter' };
+/** Eight bodies for eight interests, one for shoppers, and a bird for anyone it knows little about. */
+export type Body = 'bowl' | 'suitcase' | 'pet' | 'coins' | 'sneaker' | 'plant' | 'pixel' | 'coat' | 'bag' | 'bird';
+export type Mood = 'plain' | 'sleepy' | 'eager' | 'shrewd' | 'fancy' | 'calm' | 'open' | 'wary' | 'busy';
+export type Look = { body: Body; mood: Mood; color: string; holds: string[] };
 
-function nameOf(s: Signals) {
-  const how =
-    s.bedtime === 26 ? 'Midnight'
-    : s.bedtime === undefined && late(s.hour) ? 'Late-Night'
-    : quick(s) ? 'Impulsive'
-    : careful(s) ? 'Thrifty'
-    : s.tier === 'high' ? 'Premium'
-    : s.timer === 'left' ? 'Unhurried'
-    : s.signIn === 'social' || s.photoAccess === 'all' || s.contacts === 'all' ? 'Trusting'
-    : s.signIn === 'email' || s.photoAccess === 'some' || s.contacts === 'none' ? 'Careful'
-    : s.goal === 'slow' ? 'Busy'
-    : s.activity === 'daily' ? 'Tireless'
-    : '';
+const NOUNS: Record<Topic, [string, Body]> = {
+  Food: ['Foodie', 'bowl'], Travel: ['Traveller', 'suitcase'], Pets: ['Pet Lover', 'pet'], Money: ['Planner', 'coins'],
+  Fitness: ['Gym Fan', 'sneaker'], Home: ['Nester', 'plant'], Gaming: ['Gamer', 'pixel'], Style: ['Trendsetter', 'coat'],
+};
+
+/** First half of the name, and the expression. */
+function manner(s: Signals): [string, Mood] {
+  if (s.bedtime === 26) return ['Midnight', 'sleepy'];
+  if (s.bedtime === undefined && late(s.hour)) return ['Late-Night', 'sleepy'];
+  if (quick(s)) return ['Impulsive', 'eager'];
+  if (careful(s)) return ['Thrifty', 'shrewd'];
+  if (s.tier === 'high') return ['Premium', 'fancy'];
+  if (s.timer === 'left') return ['Unhurried', 'calm'];
+  if (s.signIn === 'social' || s.photoAccess === 'all' || s.contacts === 'all') return ['Trusting', 'open'];
+  if (s.signIn === 'email' || s.photoAccess === 'some' || s.contacts === 'none') return ['Careful', 'wary'];
+  if (s.goal === 'slow') return ['Busy', 'busy'];
+  if (s.activity === 'daily') return ['Tireless', 'eager'];
+  return ['', 'plain'];
+}
+
+/** Second half of the name, and the body that goes with it. */
+function kind(s: Signals): [string, Body] {
   const topic = s.likes?.length ? topLike(s) : s.linger?.topic;
-  const what =
-    topic ? NOUNS[topic]
-    : s.plan ? { party: 'Host', trip: 'Adventurer', quiet: 'Homebody', project: 'Finisher' }[s.plan]
-    : s.tier || s.timer ? 'Shopper'
-    : s.bedtime ? { 22: 'Early Bird', 24: 'Sleeper', 26: 'Owl' }[s.bedtime]
-    : s.contacts ? 'Friend'
-    : s.photoAccess ? 'Photographer'
-    : s.signIn ? 'Newcomer'
-    : 'Creature of Habit';
-  return `The ${how ? `${how} ` : ''}${what}`;
+  if (topic) return NOUNS[topic];
+  if (s.plan) return ({ party: ['Host', 'bowl'], trip: ['Adventurer', 'suitcase'], quiet: ['Homebody', 'plant'], project: ['Finisher', 'pixel'] } satisfies Record<string, [string, Body]>)[s.plan] as [string, Body];
+  if (s.tier || s.timer) return ['Shopper', 'bag'];
+  if (s.bedtime) return ({ 22: ['Early Bird', 'bird'], 24: ['Sleeper', 'bird'], 26: ['Owl', 'bird'] } satisfies Record<number, [string, Body]>)[s.bedtime] as [string, Body];
+  if (s.contacts) return ['Friend', 'bird'];
+  if (s.photoAccess) return ['Photographer', 'bird'];
+  if (s.signIn) return ['Newcomer', 'bird'];
+  return ['Creature of Habit', 'bird'];
+}
+
+// The colour follows the weak spot, so two people with the same body can still differ.
+const COLORS: Record<string, string> = { '⏳': '#D9381E', '🏷️': '#1B6B3A', '💎': '#6D28D9', '👆': '#2447E8', '🛡️': '#0B6A86', '✨': '#A01E5A' };
+
+/** The character. Made only from what may be shared, so it is the same one on the profile and in the picture. */
+function lookOf(s: Signals): Look {
+  const w = weakness(s);
+  const holds = [moment(s)?.emoji, w?.emoji].filter((e): e is string => !!e);
+  return { body: kind(s)[1], mood: manner(s)[1], color: COLORS[w?.emoji ?? ''] ?? '#3448F0', holds };
 }
 
 export type Stat = { label: string; lesson: number; clue?: Clue }; // lesson: which app would fill it in
-export type Persona = { name: string; color: string; stats: Stat[]; tip: string };
+export type Persona = { name: string; look: Look; stats: Stat[]; tip: string };
 
 export function personaOf(s: Signals): Persona {
   const h = hook(s);
   const w = weakness(s);
+  const open = publicPart(s);
   return {
-    name: nameOf(publicPart(s)),
-    color: h ? THEMES[h.theme].color : '#3448F0',
+    name: ['The', manner(open)[0], kind(open)[0]].filter(Boolean).join(' '),
+    look: lookOf(open),
     stats: [
       { label: 'Way in', lesson: 2, clue: h },
       { label: 'Weak spot', lesson: 4, clue: w },
@@ -118,6 +139,7 @@ export type Use = {
   id: 'ad' | 'price' | 'insurer' | 'scam';
   emoji: string;
   picture?: string; // in the example, if not the tab's emoji
+  color?: string;
   tab: string;
   title: string;
   small: string; // the line above the example
@@ -156,7 +178,7 @@ export function usesOf(s: Signals): Use[] {
   const close = s.closest && { family: 'It’s me, on a new number. Can you help?', friend: 'It’s me, on a new number. Can you help?', group: 'Is this you in this photo?', work: 'It’s your boss. Are you free right now?' }[s.closest];
 
   return [
-    { id: 'ad', emoji: '📣', tab: 'Ads', title: 'The ad you get', small: 'Sponsored', picture: theme?.emoji,
+    { id: 'ad', emoji: '📣', tab: 'Ads', title: 'The ad you get', small: 'Sponsored', picture: theme?.emoji, color: theme?.color,
       example: theme ? theme.ad : city ? `Big in ${city} right now.` : 'Today’s most popular thing.',
       detail: m ? `Shown to you: ${m.value.toLowerCase()}` : 'Shown to you: until you tap',
       why: why('It has nothing on you yet, so you get what everyone gets.', h?.why ?? (city && `Your clock says ${city}.`), m?.why),

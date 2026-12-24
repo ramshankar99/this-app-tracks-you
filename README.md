@@ -43,6 +43,7 @@ npm run typecheck
 | `src/content/signals.ts` | Everything the app can notice, with the chip text |
 | `src/content/rules.ts` | Rules that turn signals into guesses |
 | `src/content/persona.ts` | The digital copy made from the signals, and what it could be used for |
+| `src/components/bodies.ts` | The ten bodies a character can have |
 | `src/content/finale.ts` | How to protect yourself, and what may go in a shared picture |
 | `src/components/lessons/` | One file per fake app |
 | `src/app/quick.tsx` | The one-minute version |

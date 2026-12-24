@@ -26,7 +26,7 @@ export function ShareCard({ ref, width, persona, guesses, count }: { ref?: Ref<V
         <T allowFontScaling={false} bold color={INK} style={[text(persona.name.length > 24 ? 9 : 10.5, 1.05), { letterSpacing: -0.25 * u }]}>{persona.name}</T>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * u }}>
-        <Figure persona={persona} size={44 * u} />
+        <Figure look={persona.look} size={44 * u} />
         <View style={{ flex: 1, gap: 2.6 * u }}>
           {said.length
             ? said.map((g) => <T key={g} allowFontScaling={false} bold color={INK} style={text(4.7)}>{g}</T>)

@@ -77,7 +77,7 @@ function Meet({ next, wrong, setWrong }: StepProps) {
         <T mono size="small" color={INK}>{`DIGITAL COPY OF ${(signals.name ?? 'you').toUpperCase()}`}</T>
         <T bold color={INK} accessibilityRole="header" style={{ fontSize: 34, lineHeight: 37, letterSpacing: -0.8 }}>{persona.name}</T>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-          <Figure persona={persona} size={150} />
+          <Figure look={persona.look} size={150} />
           <View style={{ flex: 1, gap: 8 }}>
             {persona.stats.map((stat, i) => (
               <FadeIn key={stat.label} delay={CLUE_MS * (i + 1)}>
@@ -197,7 +197,7 @@ function Uses({ next, wrong }: StepProps) {
       }>
       <T bold size="big" accessibilityRole="header" accessibilityLiveRegion="polite">{use.title}</T>
       <FadeIn key={use.id} delay={0} style={{ gap: 14 }}>
-        <Example use={use} color={personaOf(signals).color} />
+        <Example use={use} />
         <View style={{ gap: 2 }}>
           <T mono size="small" color={ACID}>WHY YOU</T>
           {use.why.map((w) => <T key={w}>{w}</T>)}
@@ -213,7 +213,7 @@ function Uses({ next, wrong }: StepProps) {
 }
 
 /** The made-up ad, price tag, risk note or text message. Each one looks like the thing it is. */
-function Example({ use, color }: { use: Use; color: string }) {
+function Example({ use }: { use: Use }) {
   const { id, emoji, small, example, detail } = use;
   if (id === 'scam') {
     return (
@@ -245,7 +245,7 @@ function Example({ use, color }: { use: Use; color: string }) {
     );
   }
   return (
-    <View accessible style={{ backgroundColor: color, borderRadius: 22, padding: 18, gap: 8, minHeight: 170, justifyContent: 'space-between' }}>
+    <View accessible style={{ backgroundColor: use.color ?? '#3448F0', borderRadius: 22, padding: 18, gap: 8, minHeight: 170, justifyContent: 'space-between' }}>
       <T size="small" color="#FFF">{small}</T>
       <T maxFontSizeMultiplier={1.2} style={{ fontSize: 44, lineHeight: 54 }}>{use.picture ?? emoji}</T>
       <T bold size="big" color="#FFF">{example}</T>
@@ -300,7 +300,7 @@ function Erase() {
   if (!hasProfile) {
     return (
       <Page title="Who are you?" action={<Button title="Start again" onPress={() => router.dismissTo('/')} />}>
-        <View style={{ alignItems: 'center', paddingVertical: 20 }}><Figure persona={null} size={220} on={INK} /></View>
+        <View style={{ alignItems: 'center', paddingVertical: 20 }}><Figure look={null} size={220} /></View>
         <T size="mid">{trouble ?? 'We have no idea. It is all gone.'}</T>
         <T color={DIM}>Most apps do not have this button.</T>
       </Page>
@@ -309,7 +309,7 @@ function Erase() {
   const persona = personaOf(signals);
   return (
     <Page title="Erase me" action={<Button title="Erase me" onPress={() => dispatch({ type: 'erase' })} />}>
-      <View style={{ alignItems: 'center', backgroundColor: ACID, borderRadius: 26, paddingVertical: 20 }}><Figure persona={persona} size={220} /></View>
+      <View style={{ alignItems: 'center', backgroundColor: ACID, borderRadius: 26, paddingVertical: 20 }}><Figure look={persona.look} size={220} /></View>
       <T size="mid">{`${persona.name}, made from ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'} and held only on this phone.`}</T>
     </Page>
   );

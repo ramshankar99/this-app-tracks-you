@@ -7,17 +7,17 @@ import { Silhouette } from './Silhouette';
 import { ACID, Button, DIM, INK, LINE, T, useReducedMotion } from './ui';
 
 /** The eye's shape: a lens with a pupil. */
-export function Lens({ size, color = ACID, pupil = INK }: { size: number; color?: string; pupil?: string }) {
+function Lens({ size }: { size: number }) {
   const lens = size * 0.78;
   return (
     <View style={{ width: size * 1.15, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View
         style={{
-          position: 'absolute', width: lens, height: lens, backgroundColor: color,
+          position: 'absolute', width: lens, height: lens, backgroundColor: ACID,
           borderTopLeftRadius: lens, borderBottomRightRadius: lens, transform: [{ rotate: '45deg' }],
         }}
       />
-      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size, backgroundColor: pupil }} />
+      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size, backgroundColor: INK }} />
     </View>
   );
 }
