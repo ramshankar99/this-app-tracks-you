@@ -9,6 +9,9 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "Only used if you choose to save your profile picture to Photos."
+      },
       "bundleIdentifier": "com.thisapptracksyou.app"
     },
     "android": {
@@ -40,7 +43,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 140
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
