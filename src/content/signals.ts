@@ -2,6 +2,7 @@
 
 export type Topic = 'Food' | 'Travel' | 'Pets' | 'Money' | 'Fitness' | 'Home' | 'Gaming' | 'Style';
 export type PlaceId = 'canal' | 'hill' | 'office' | 'campus' | 'cafe' | 'gym' | 'park' | 'shops' | 'venue';
+export type ContactId = 'landlord' | 'plumber' | 'sitter' | 'vet' | 'boss' | 'coach';
 export type Energy = 'out' | 'in';
 
 export const PLACES: Record<PlaceId, { name: string; emoji: string; home?: boolean }> = {
@@ -49,6 +50,17 @@ export type Signals = Partial<{
   activity: 'rarely' | 'some' | 'daily';
   goal: 'sleep' | 'energy' | 'routine' | 'slow';
   lateBy: number; // hours past the bedtime they gave
+  photoAccess: 'all' | 'some';
+  photoPlace: PlaceId; // where most of the chosen photos were taken
+  photoTime: 'morning' | 'evening';
+  faces: 'me' | 'family' | 'friends' | 'things';
+  contacts: 'all' | 'none';
+  names: ContactId[];
+  closest: 'family' | 'friend' | 'group' | 'work';
+  wakeAsk: 'weather' | 'traffic' | 'news' | 'snooze';
+  alarm: 0 | 5 | 6 | 7 | 8; // 0 = none, 8 = or later
+  sleepLeft: number; // the most hours of sleep their bedtime and alarm allow
+  nightAsk: 'timer' | 'music' | 'call' | 'lights';
 }>;
 
 export type SignalId = keyof Signals;
@@ -64,6 +76,9 @@ const secs = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`;
 const clock = (h: number) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
 export const cityOf = (tz: string) => tz.split('/').pop()!.replace(/_/g, ' ');
 export { clock, secs };
+/** The most sleep that fits between bedtime and alarm. Unknown without a clear limit at both ends. */
+export const sleepLeft = (bedtime: Signals['bedtime'], alarm: number) =>
+  alarm >= 5 && alarm <= 7 && (bedtime === 24 || bedtime === 26) ? alarm + (bedtime === 24 ? 2 : 0) : undefined;
 
 export const SIGNALS: { [K in SignalId]-?: Meta<K> } = {
   // 1 Joinly
@@ -104,6 +119,20 @@ export const SIGNALS: { [K in SignalId]-?: Meta<K> } = {
   activity: { lesson: 6, silent: false, chip: (v) => ({ rarely: 'You rarely exercise. Noted.', some: 'You exercise when you can.', daily: 'You move every day.' })[v], why: 'Fitness data shows routine and discipline, not just steps.' },
   goal: { lesson: 6, silent: false, chip: (v) => ({ sleep: 'You want better sleep.', energy: 'You want more energy.', routine: 'You want a steadier routine.', slow: 'You want to slow down.' })[v], why: 'A goal tells an app what you feel is missing. That is useful for selling.' },
   lateBy: { lesson: 6, silent: true, chip: (v) => (v > 0 ? 'It is past your bedtime.' : 'Not past your bedtime. Yet.'), why: 'The app compared your answer with your phone clock. No sensor needed.' },
+  // 7 Snaply
+  photoAccess: { lesson: 7, silent: false, chip: (v) => (v === 'all' ? 'You opened every photo to share three.' : 'You shared only what you chose.'), why: 'Full access can cover every picture on your phone, including old ones you forgot.' },
+  photoPlace: { lesson: 7, silent: true, chip: (v) => `Hidden in your photos: ${PLACES[v].name}.`, why: 'Photos can carry the exact spot they were taken. Sharing the picture can share the place.' },
+  photoTime: { lesson: 7, silent: true, chip: (v) => `Your photos are mostly from ${v === 'morning' ? 'mornings' : 'evenings'}.`, why: 'Every photo stores a date and time. A few hundred of them draw your week.' },
+  faces: { lesson: 7, silent: false, chip: (v) => ({ me: 'Most common face: yours.', family: 'Most common faces: your family.', friends: 'Most common faces: your friends.', things: 'Few faces. Mostly places and things.' })[v], why: 'Photo apps can group faces, so they learn who matters to you without any names.' },
+  // 8 Peoply
+  contacts: { lesson: 8, silent: false, chip: (v) => (v === 'all' ? 'You shared 214 people. Nobody asked them.' : 'You said no. Your friends might not.'), why: 'When a friend shares their contacts, your name and number can go too.' },
+  names: { lesson: 8, silent: false, chip: (v) => (v.length ? `${v.length} of those names ${v.length === 1 ? 'says' : 'say'} a lot.` : 'None of those names. Also noted.'), why: 'A contact name is a label for part of your life: your home, your job, your family.' },
+  closest: { lesson: 8, silent: false, chip: (v) => ({ family: 'You message family most.', friend: 'You message one friend most.', group: 'You message a group most.', work: 'You message work people most.' })[v], why: 'Who you talk to, and how often, can say as much as the messages themselves.' },
+  // 9 Askly
+  wakeAsk: { lesson: 9, silent: false, chip: (v) => ({ weather: 'First question of the day: the weather.', traffic: 'First question of the day: your commute.', news: 'First request of the day: the news.', snooze: 'First request of the day: more sleep.' })[v], why: 'The first thing you ask for each day shows when you wake and what comes next.' },
+  alarm: { lesson: 9, silent: false, chip: (v) => (v === 0 ? 'No alarm on weekdays.' : `Weekday alarm: ${v}am${v === 8 ? ' or later' : ''}.`), why: 'An alarm is a promise to be awake, so it marks the start of your day.' },
+  sleepLeft: { lesson: 9, silent: true, chip: (v) => `That leaves ${v} hours of sleep, at most.`, why: 'You gave your bedtime to one app and your alarm to another. Together they say more.' },
+  nightAsk: { lesson: 9, silent: false, chip: (v) => ({ timer: 'Evenings: you cook.', music: 'Evenings: you wind down with music.', call: 'Evenings: you call home.', lights: 'Evenings: you switch everything off.' })[v], why: 'Voice requests can be kept with a time on each one. That makes a diary.' },
 };
 
 export const chipFor = (id: SignalId, s: Signals) => (SIGNALS[id].chip as (v: unknown) => string)(s[id]);

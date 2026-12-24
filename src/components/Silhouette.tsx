@@ -6,7 +6,7 @@ import { ACID, INK, LINE, T, useReducedMotion } from './ui';
 
 const W = 116;
 const H = 300;
-const FULL = 14; // guesses needed for a completely filled figure
+const FULL = 19; // guesses needed for a completely filled figure
 
 function Body({ color }: { color: string }) {
   const part = { position: 'absolute' as const, backgroundColor: color };
@@ -31,7 +31,7 @@ export function Silhouette({ guesses }: { guesses: Guess[] }) {
   }, [fill, level, reduced]);
 
   const side = (right: boolean) => (
-    <View style={{ flex: 1, justifyContent: 'space-evenly', height: H - 84, marginTop: 84 }}>
+    <View style={{ flex: 1, justifyContent: 'space-evenly', minHeight: H - 84, marginTop: 84 }}>
       {guesses.filter((_, i) => (i % 2 === 1) === right).map((g) => (
         <View key={g.group} style={{ flexDirection: right ? 'row-reverse' : 'row', alignItems: 'center', gap: 5, marginRight: right ? 0 : -14, marginLeft: right ? -14 : 0 }}>
           <T size="small" maxFontSizeMultiplier={1.15} style={{ flexShrink: 1, fontSize: 13, lineHeight: 15, textAlign: right ? 'right' : 'left' }}>{g.label}</T>

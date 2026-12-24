@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BUYERS, PROTECT, portrait, useFor } from '../src/content/finale.ts';
+import { LESSONS } from '../src/content/lessons.ts';
 import { RULES, guessesFrom } from '../src/content/rules.ts';
-import { SIGNALS, chipFor, type SignalId, type Signals } from '../src/content/signals.ts';
+import { SIGNALS, chipFor, sleepLeft, type SignalId, type Signals } from '../src/content/signals.ts';
 
 const student: Signals = {
   phoneModel: 'Samsung Galaxy A14 5G', phoneAge: 5, timeZone: 'Europe/London', name: 'Sam', language: 'en-GB', ageBand: '18–24',
@@ -10,17 +11,20 @@ const student: Signals = {
   at9: 'campus', at18: 'cafe', at23: 'canal', sat: 'venue', mapSecs: 2, tier: 'low', pickSecs: 1, compared: true, gift: 'game',
   timer: 'bought', timerSecs: 4, plan: 'quiet', want: 'Not sure yet', energy: 'out', slowest: { name: 'Robin', secs: 8, liked: false },
   bedtime: 26, activity: 'rarely', goal: 'routine', lateBy: 0,
+  photoAccess: 'all', photoPlace: 'venue', photoTime: 'evening', faces: 'friends', contacts: 'all', names: ['landlord'], closest: 'group', wakeAsk: 'snooze', alarm: 8, nightAsk: 'timer',
 };
 const parent: Signals = {
   phoneModel: 'iPhone 18 Pro Max', phoneAge: 0, timeZone: 'America/Argentina/Buenos_Aires', name: 'Alex', language: 'es-AR', ageBand: '40–59',
   hour: 20, signIn: 'email', battery: 88, likes: ['Travel'], linger: { topic: 'Travel', secs: 5 }, at9: 'office', at18: 'gym', at23: 'hill', sat: 'park',
   mapSecs: 4, tier: 'high', pickSecs: 3, compared: false, gift: 'baby', timer: 'left', timerSecs: 20, plan: 'trip', want: 'Something serious',
   energy: 'mixed', slowest: { name: 'Noor', secs: 6, liked: true }, bedtime: 22, activity: 'daily', goal: 'slow', lateBy: 0,
+  photoAccess: 'some', photoPlace: 'park', photoTime: 'morning', faces: 'family', contacts: 'none', names: ['sitter', 'plumber', 'boss'], closest: 'work', wakeAsk: 'traffic', alarm: 6, nightAsk: 'call',
 };
 const homebody: Signals = {
   timeZone: 'Asia/Tokyo', name: 'Jo', language: 'ja-JP', ageBand: '60+', hour: 23, signIn: 'email', likes: [], linger: { topic: 'Pets', secs: 7 },
   at9: 'hill', at18: 'hill', at23: 'hill', sat: 'hill', mapSecs: 6, tier: 'mid', pickSecs: 12, compared: false, gift: 'dog', timer: 'bought', timerSecs: 30,
   plan: 'party', want: 'New friends', energy: 'in', bedtime: 22, activity: 'some', goal: 'sleep', lateBy: 1,
+  photoAccess: 'some', faces: 'things', contacts: 'none', names: ['vet'], closest: 'family', wakeAsk: 'news', alarm: 0, nightAsk: 'music',
 };
 const people = { student, parent, homebody };
 const words = (t: string) => t.trim().split(/\s+/).length;
@@ -85,9 +89,15 @@ test('copy stays short', () => {
   }
   // Values the three people above do not cover.
   const variants: Signals[] = [
-    { goal: 'energy', tier: 'mid', gift: 'dog', plan: 'project', energy: 'none', bedtime: 24, activity: 'some' },
+    { goal: 'energy', tier: 'mid', gift: 'dog', plan: 'project', energy: 'none', bedtime: 24, activity: 'some', faces: 'me', closest: 'friend', wakeAsk: 'weather', nightAsk: 'lights', sleepLeft: 5, names: [] },
     { linger: { topic: 'Fitness', secs: 30 }, phoneAge: 10, slowest: { name: 'Robin', secs: 30, liked: true } },
   ];
   for (const s of variants) for (const id of Object.keys(s) as SignalId[]) assert.ok(words(chipFor(id, s)) <= 8, chipFor(id, s));
-  assert.equal(PROTECT.length, 6);
+  assert.deepEqual(PROTECT.map((p) => p.lesson), LESSONS.map((l) => l.id));
+});
+
+test('sleep left needs a clear bedtime and alarm', () => {
+  assert.equal(sleepLeft(26, 5), 5);
+  assert.equal(sleepLeft(24, 7), 9);
+  for (const [bed, alarm] of [[undefined, 6], [22, 6], [26, 0], [26, 8]] as const) assert.equal(sleepLeft(bed, alarm), undefined);
 });

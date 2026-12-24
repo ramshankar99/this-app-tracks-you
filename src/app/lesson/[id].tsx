@@ -5,17 +5,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GuessRow, TopBar } from '../../components/Eye';
 import { NotedChip } from '../../components/NotedChip';
+import { Askly } from '../../components/lessons/Askly';
 import { Cartly } from '../../components/lessons/Cartly';
 import { Joinly } from '../../components/lessons/Joinly';
+import { Peoply } from '../../components/lessons/Peoply';
 import { Scrollr } from '../../components/lessons/Scrollr';
+import { Snaply } from '../../components/lessons/Snaply';
 import { Sparkd } from '../../components/lessons/Sparkd';
 import { Stridely } from '../../components/lessons/Stridely';
 import { Wayto } from '../../components/lessons/Wayto';
 import { Button, DIM, INK, PAPER, T } from '../../components/ui';
 import { LESSONS, type Lesson } from '../../content/lessons.ts';
+import type { SignalId } from '../../content/signals.ts';
 import { useStore } from '../../state';
 
-const APPS = [Joinly, Scrollr, Wayto, Cartly, Sparkd, Stridely];
+const APPS = [Joinly, Scrollr, Wayto, Cartly, Sparkd, Stridely, Snaply, Peoply, Askly];
+const LAST: SignalId[] = ['signIn', 'likes', 'sat', 'timer', 'energy', 'goal', 'faces', 'closest', 'nightAsk'];
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,8 +40,7 @@ function Playing({ lesson }: { lesson: Lesson }) {
   useEffect(() => () => dispatch({ type: 'leave' }), [dispatch]);
 
   // The last answer can arrive a moment after finish(), so wait for it as well as for the chips.
-  const lastSignal = ({ 1: 'signIn', 2: 'likes', 3: 'sat', 4: 'timer', 5: 'energy', 6: 'goal' } as const)[lesson.id as 1 | 2 | 3 | 4 | 5 | 6];
-  const summary = finished && queue.length === 0 && signals[lastSignal] !== undefined;
+  const summary = finished && queue.length === 0 && signals[LAST[lesson.id - 1]] !== undefined;
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: INK }}>

@@ -1,12 +1,12 @@
 # This App Tracks You
 
-It doesn't. It walks you through six tiny fake apps, points out what each tap gives away, then shows the profile it built and who would want it.
+It doesn't. It walks you through nine tiny fake apps, points out what each tap gives away, then shows the profile it built and who would want it.
 
-Short on time? The one-minute version asks one question from each app and goes straight to the profile. You can also see the profile after any app, and fill in the gaps from there.
+Short on time? The one-minute version asks six questions and goes straight to the profile. You can also see the profile after any app, and fill in the gaps from there.
 
 ## The promise
 
-- No network code, accounts, analytics or permission prompts.
+- No network code, accounts, analytics or permission prompts. The photos, contacts and voice apps are pretend, and never touch the real ones.
 - Everything stays on the phone. By default it is held in memory, and closing the app erases it.
 - "Remember me on this phone" is off until you turn it on. It saves finished lessons on the phone only, and is left out of cloud backups. Turning it off, or "Erase me", deletes the saved copy.
 - It never guesses health conditions, sexuality, religion, politics, ethnicity or immigration status.

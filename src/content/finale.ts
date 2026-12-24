@@ -22,6 +22,7 @@ export const BUYERS: Buyer[] = [
       ['fitness', 'Could treat your habits as a clue to future costs.'],
       ['sleep', 'Could treat your sleep as a clue to risk.'],
       ['pace', 'Could read a busy life as a risk.'],
+      ['housing', 'Could guess which cover to sell you.'],
       ['home', 'Could use your area to help set a price.'],
     ],
     fallback: 'Could look for patterns in your routine to estimate risk.',
@@ -30,6 +31,7 @@ export const BUYERS: Buyer[] = [
     uses: [
       ['empty', 'Knows when nobody is likely to be home.'],
       ['pressure', 'Knows whether “act now” is worth trying.'],
+      ['closest', 'Pretends to be someone you trust.'],
       ['people', 'Writes a message about someone you care about.'],
       ['where', 'Pretends to be a local bank or delivery service.'],
     ],
@@ -38,6 +40,7 @@ export const BUYERS: Buyer[] = [
   { id: 'employer', emoji: '💼', name: 'An employer',
     uses: [
       ['sleep', 'Could wonder about your mornings.'],
+      ['mornings', 'Could wonder how rested you are.'],
       ['work', 'Could check it against what you told them.'],
       ['social', 'Could decide whether you “fit in”.'],
       ['caution', 'Could judge how careful you are with data.'],
@@ -74,6 +77,15 @@ export const PROTECT = [
   { lesson: 6, does: 'Check who can read your health data',
     ios: 'Settings › Health › Data Access & Devices.',
     android: 'Settings › Security & privacy › Privacy controls › Health Connect › App permissions.' },
+  { lesson: 7, does: 'Share a photo without its location',
+    ios: 'Photos › Share › Options. Turn off “Location”.',
+    android: 'Camera › Settings. Turn off saving the location. The name varies.' },
+  { lesson: 8, does: 'Check who can read your contacts',
+    ios: 'Settings › Privacy & Security › Contacts › pick an app.',
+    android: 'Settings › Security & privacy › Privacy › Permission manager › Contacts.' },
+  { lesson: 9, does: 'Check who can use your microphone',
+    ios: 'Settings › Privacy & Security › Microphone.',
+    android: 'Settings › Security & privacy › Privacy › Permission manager › Microphone.' },
 ];
 
 /** The opening portrait: the four strongest guesses, read as one paragraph. */

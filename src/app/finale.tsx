@@ -8,6 +8,7 @@ import { Silhouette } from '../components/Silhouette';
 import { ACID, Button, DIM, INK, LINE, PANEL, T } from '../components/ui';
 import { BUYERS, PROTECT, portrait, useFor } from '../content/finale.ts';
 import { LESSONS } from '../content/lessons.ts';
+import { SIGNALS, type SignalId } from '../content/signals.ts';
 import { useStore } from '../state';
 
 const STEPS = [Reveal, Check, Who, TakeBack, Erase];
@@ -52,7 +53,9 @@ function Reveal({ next }: StepProps) {
 
 /** Apps not played in full, each a way to fill in more of the profile. */
 function Gaps() {
-  const { done, quick, dispatch } = useStore();
+  const { done, quick, signals, dispatch } = useStore();
+  // The one-minute version asks one question from some of the apps.
+  const asked = (id: number) => (Object.keys(signals) as SignalId[]).some((s) => SIGNALS[s].lesson === id);
   const gaps = LESSONS.filter((l) => !done.includes(l.id));
   if (!gaps.length) return null;
   return (
@@ -62,7 +65,7 @@ function Gaps() {
         <Pressable
           key={l.id}
           accessibilityRole="button"
-          accessibilityLabel={`Open ${l.app}. ${quick ? 'One question answered.' : 'Skipped.'} It shows ${l.adds}.`}
+          accessibilityLabel={`Open ${l.app}. ${asked(l.id) ? 'One question answered.' : 'Skipped.'} It shows ${l.adds}.`}
           onPress={() => {
             dispatch({ type: 'enter', lesson: l.id });
             router.push({ pathname: '/lesson/[id]', params: { id: l.id } });
@@ -71,7 +74,7 @@ function Gaps() {
           <T size="big" maxFontSizeMultiplier={1.3}>{l.emoji}</T>
           <View style={{ flex: 1 }}>
             <T bold>{l.app}</T>
-            <T size="small" color={DIM}>{`${quick ? 'One question so far.' : 'Skipped.'} Shows ${l.adds}.`}</T>
+            <T size="small" color={DIM}>{`${asked(l.id) ? 'One question so far.' : 'Skipped.'} Shows ${l.adds}.`}</T>
           </View>
         </Pressable>
       ))}
@@ -158,7 +161,7 @@ function TakeBack({ next }: StepProps) {
   const os = Platform.OS === 'android' ? 'android' : 'ios';
   return (
     <Page title="Take it back" action={<Button title="One last thing" onPress={next} />}>
-      <T>Six small changes. Even one helps.</T>
+      <T>Small changes. Even one helps.</T>
       {PROTECT.map((p) => (
         <View key={p.lesson} accessible style={{ borderTopWidth: 1, borderColor: LINE, paddingTop: 12, gap: 4 }}>
           <T bold>{`${LESSONS[p.lesson - 1].emoji}  ${p.does}`}</T>
