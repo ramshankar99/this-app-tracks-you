@@ -87,13 +87,11 @@ async function play(browser, url, viewport) {
   await tap('Next', 'A group chat');
   const knows = await shot('Small answers add up');
   await open('See my profile');
-  await pause(4500);
-  const profile = await shot('Meet who it thinks you are');
+  await pause(2500);
+  const profile = await shot('Meet the copy apps make of you');
 
-  await open('Is that right?');
-  while (await button('Skip').isVisible()) await button('Skip').click();
-  await open('Who would');
-  const who = await shot('See who would want it');
+  await open('Who wants this?');
+  const who = await shot('See what it is used for');
   await context.close();
   return [profile, noticed, map, photos, knows, who];
 }

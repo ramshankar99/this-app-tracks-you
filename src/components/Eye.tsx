@@ -6,7 +6,23 @@ import { useStore } from '../state';
 import { Silhouette } from './Silhouette';
 import { ACID, Button, DIM, INK, LINE, T, useReducedMotion } from './ui';
 
-/** The eye itself: a lens shape with a pupil. It blinks whenever `count` changes. */
+/** The eye's shape: a lens with a pupil. */
+export function Lens({ size, color = ACID, pupil = INK }: { size: number; color?: string; pupil?: string }) {
+  const lens = size * 0.78;
+  return (
+    <View style={{ width: size * 1.15, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          position: 'absolute', width: lens, height: lens, backgroundColor: color,
+          borderTopLeftRadius: lens, borderBottomRightRadius: lens, transform: [{ rotate: '45deg' }],
+        }}
+      />
+      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size, backgroundColor: pupil }} />
+    </View>
+  );
+}
+
+/** The eye itself. It blinks whenever `count` changes. */
 export function EyeIcon({ size = 26, count = 0 }: { size?: number; count?: number }) {
   const reduced = useReducedMotion();
   const [open] = useState(() => new Animated.Value(1));
@@ -22,16 +38,9 @@ export function EyeIcon({ size = 26, count = 0 }: { size?: number; count?: numbe
       open.setValue(1);
     };
   }, [count, open, reduced]);
-  const lens = size * 0.78;
   return (
-    <Animated.View style={{ width: size * 1.15, height: size, alignItems: 'center', justifyContent: 'center', transform: [{ scaleY: open }] }}>
-      <View
-        style={{
-          position: 'absolute', width: lens, height: lens, backgroundColor: ACID,
-          borderTopLeftRadius: lens, borderBottomRightRadius: lens, transform: [{ rotate: '45deg' }],
-        }}
-      />
-      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size, backgroundColor: INK }} />
+    <Animated.View style={{ transform: [{ scaleY: open }] }}>
+      <Lens size={size} />
     </Animated.View>
   );
 }

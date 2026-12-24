@@ -8,6 +8,7 @@ import { captureRef, releaseCapture } from 'react-native-view-shot';
 import { CARD_RATIO, ShareCard } from '../components/ShareCard';
 import { ACID, Button, DIM, INK, LINE, PAPER, T } from '../components/ui';
 import { shareable } from '../content/finale.ts';
+import { personaOf, publicPart } from '../content/persona.ts';
 import { useStore } from '../state';
 
 const MAX = 3;
@@ -19,7 +20,7 @@ export default function Share() {
 
 /** Shows exactly what will be sent. The picture is only made, and only leaves, when "Share this picture" is tapped. */
 function Compose() {
-  const { guesses, count } = useStore();
+  const { guesses, signals, count } = useStore();
   const { width } = useWindowDimensions();
   const options = shareable(guesses);
   const [chosen, setChosen] = useState(() => options.slice(0, MAX).map((g) => g.id));
@@ -55,7 +56,7 @@ function Compose() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <T bold size="big" accessibilityRole="header">This is all they will see</T>
         <View style={{ alignSelf: 'center', borderWidth: 1, borderColor: LINE }}>
-          <ShareCard ref={card} width={Math.min(width - 42, 340)} guesses={options.filter((g) => chosen.includes(g.id))} count={count} />
+          <ShareCard ref={card} width={Math.min(width - 42, 340)} persona={personaOf(publicPart(signals))} guesses={options.filter((g) => chosen.includes(g.id))} count={count} />
         </View>
         <T bold>{`Choose up to ${MAX}`}</T>
         {options.map((g) => {

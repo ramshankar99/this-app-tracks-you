@@ -65,6 +65,17 @@ Use 16+, because the lessons were written for people aged 16 and over.
 - **Permission questions:** Snapish and Peoplish use the lesson's own colours and say "Pretend question", so they don't pass as system messages.
 - **The title:** Apple bars fake or trick features, and names fake location trackers. The first screen says "Not really", and the review notes explain what is real. This is still the likeliest thing a reviewer will ask about.
 
+## Real-world claims in the profile
+
+The examples are invented. The "How real?" lines rest on these sources, read in December 2026:
+
+| Screen | Source |
+|---|---|
+| Ads | [The Markup on 650,000 ad groups and instant auctions](https://themarkup.org/privacy/2023/06/08/from-heavy-purchasers-of-pregnancy-tests-to-the-depression-prone-we-found-650000-ways-advertisers-label-you) |
+| Prices | [FTC study of pricing tools](https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-surveillance-pricing-study-indicates-wide-range-personal-data-used-set-individualized-consumer). Its findings are early and its examples are hypothetical, so the app says "Possible" |
+| Insurance | [FTC action against General Motors](https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-takes-action-against-general-motors-sharing-drivers-precise-location-driving-behavior-data). These were allegations, later settled, so the app says "US officials said" |
+| Scams | [US Justice Department on Epsilon](https://www.justice.gov/archives/opa/pr/marketing-company-agrees-pay-150-million-facilitating-elder-fraud-schemes), which admitted selling data on more than 30 million people to fraud schemes |
+
 ## Store images
 
 ```bash
