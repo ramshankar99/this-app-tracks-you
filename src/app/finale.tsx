@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { KeepToggle } from '../components/KeepToggle';
 import { Silhouette } from '../components/Silhouette';
-import { ACID, Button, DIM, INK, LINE, PANEL, T } from '../components/ui';
+import { ACID, Button, DIM, INK, LINE, PANEL, PAPER, T } from '../components/ui';
 import { BUYERS, PROTECT, portrait, useFor } from '../content/finale.ts';
 import { LESSONS } from '../content/lessons.ts';
 import { SIGNALS, type SignalId } from '../content/signals.ts';
@@ -41,7 +41,12 @@ function Page({ title, children, action }: { title: string; children: ReactNode;
 function Reveal({ next }: StepProps) {
   const { guesses, signals } = useStore();
   return (
-    <Page title={signals.name ? `Meet ${signals.name}` : 'Meet you'} action={<Button title="Is that right?" onPress={next} />}>
+    <Page title={signals.name ? `Meet ${signals.name}` : 'Meet you'} action={
+      <>
+        <Button title="Make a picture to share" quiet fg={PAPER} onPress={() => router.push('/share')} />
+        <Button title="Is that right?" onPress={next} />
+      </>
+    }>
       <Silhouette guesses={guesses} />
       <T size="mid">{portrait(guesses)}</T>
       <T color={DIM}>All from a few taps and what your phone gives away for free.</T>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BUYERS, PROTECT, portrait, useFor } from '../src/content/finale.ts';
+import { BUYERS, PROTECT, portrait, shareable, useFor } from '../src/content/finale.ts';
 import { LESSONS } from '../src/content/lessons.ts';
 import { RULES, guessesFrom } from '../src/content/rules.ts';
 import { SIGNALS, chipFor, sleepLeft, type SignalId, type Signals } from '../src/content/signals.ts';
@@ -100,4 +100,15 @@ test('sleep left needs a clear bedtime and alarm', () => {
   assert.equal(sleepLeft(26, 5), 5);
   assert.equal(sleepLeft(24, 7), 9);
   for (const [bed, alarm] of [[undefined, 6], [22, 6], [26, 0], [26, 8]] as const) assert.equal(sleepLeft(bed, alarm), undefined);
+});
+
+test('a shared picture never offers home, family or movements', () => {
+  for (const s of Object.values(people)) {
+    const offered = shareable(guessesFrom(s));
+    assert.ok(offered.length >= 3);
+    for (const g of offered) {
+      assert.doesNotMatch(g.guess, /home|rent|child|have a (dog|pet)|Hill Houses|Canal Flats|Office Park|Campus|Saturday|time zone/i);
+      assert.ok(!g.guess.includes(s.name!));
+    }
+  }
 });

@@ -91,3 +91,9 @@ export const PROTECT = [
 /** The opening portrait: the four strongest guesses, read as one paragraph. */
 export const portrait = (guesses: Guess[]) =>
   guesses.length ? guesses.slice(0, 4).map((g) => g.guess).join(' ') : 'We could not work you out. Well played.';
+
+// Where someone lives, who they live with and when they are out: funny in private, risky in a feed.
+const PRIVATE = ['where', 'home', 'housing', 'empty', 'work', 'weekend', 'regular', 'mornings', 'people', 'evenings', 'faces', 'closest'];
+
+/** The guesses that may go in a shared picture. */
+export const shareable = (guesses: Guess[]) => guesses.filter((g) => !PRIVATE.includes(g.group));
