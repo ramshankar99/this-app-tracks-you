@@ -137,9 +137,21 @@ test('the shared persona is the same one, without home, family or movements', ()
   for (const s of Object.values(people)) {
     const shown = personaOf(publicPart(s));
     assert.equal(shown.name, personaOf(s).name);
+    assert.deepEqual(shown.look, personaOf(s).look);
     assert.doesNotMatch(JSON.stringify(shown), /Hill Houses|Canal Flats|Office Park|Campus|Music Hall|Gym"|dog bed|baby|11pm/i);
     assert.ok(!JSON.stringify(shown).includes(`"${s.name}"`));
   }
+});
+
+test('people get visibly different characters', () => {
+  const topics = ['Food', 'Travel', 'Pets', 'Money', 'Fitness', 'Home', 'Gaming', 'Style'] as const;
+  const looks = topics.flatMap((t) => [true, false].flatMap((bought) => ([22, 26] as const).map((bedtime) =>
+    personaOf({ likes: [t], timer: bought ? 'bought' : 'left', timerSecs: 2, bedtime }).look)));
+  assert.equal(new Set(looks.map((l) => l.body)).size, 8);
+  assert.equal(new Set(looks.map((l) => JSON.stringify(l))).size, looks.length);
+  // Nothing private changes the character.
+  const s = people.student;
+  assert.deepEqual(personaOf({ ...s, gift: 'baby', at9: 'hill', at23: 'park', names: ['vet'], photoPlace: 'gym', timeZone: 'Asia/Tokyo' }).look, personaOf(s).look);
 });
 
 test('every setting is offered, best fit first', () => {
