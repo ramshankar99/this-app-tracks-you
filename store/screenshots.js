@@ -65,6 +65,8 @@ async function play(browser, url, viewport, userAgent) {
     await pause();
   };
 
+  await button('Try all seven').waitFor();
+  await pause(300);
   const noticed = await shot('It notices before you do anything');
   await open('Try all seven');
   await open(/^Joinish/);
