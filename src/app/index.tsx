@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { EyeButton, EyeIcon } from '../components/Eye';
+import { EyeCount, EyeIcon } from '../components/Eye';
 import { KeepToggle } from '../components/KeepToggle';
 import { PrivacyLink } from '../components/PrivacyLink';
 import { readPhone } from '../components/lessons/Joinish';
 import { ACID, Button, DIM, INK, LINE, PANEL, PAPER, T } from '../components/ui';
 import { LESSONS } from '../content/lessons.ts';
-import { cityOf, clock } from '../content/signals.ts';
+import { cityOf, clock, knownFrom } from '../content/signals.ts';
 import { useStore } from '../state';
 
 export default function Home() {
@@ -38,7 +38,7 @@ function Promise() {
         </View>
       </ScrollView>
       <View style={{ paddingHorizontal: 24, paddingVertical: 16, gap: 10 }}>
-        <Button title="Try all nine apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
+        <Button title="Try all seven apps" quiet fg={PAPER} onPress={() => dispatch({ type: 'start' })} />
         <Button title="Watch me for a minute" onPress={() => { dispatch({ type: 'start' }); openQuick(dispatch); }} />
       </View>
     </>
@@ -56,18 +56,19 @@ function Noticed() {
 }
 
 function Lessons() {
-  const { done, allDone, hasProfile, dispatch } = useStore();
+  const { done, allDone, hasProfile, signals, dispatch } = useStore();
   const next = LESSONS.find((l) => !done.includes(l.id));
   return (
     <>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <T bold size="big" accessibilityRole="header" style={{ flex: 1 }}>{allDone ? 'We have enough.' : 'Nine harmless apps'}</T>
-          <EyeButton />
+          <T bold size="big" accessibilityRole="header" style={{ flex: 1 }}>{allDone ? 'We have enough.' : 'Seven harmless apps'}</T>
+          <EyeCount />
         </View>
         {[...LESSONS].sort((a, b) => Number(done.includes(a.id)) - Number(done.includes(b.id))).map((l) => {
           const finished = done.includes(l.id);
           const open = !finished;
+          const partly = !finished && knownFrom(l.id, signals); // from the one-minute version
           const up = l === next; // any app can be opened, but this one stands out
           return (
             <Pressable
@@ -75,7 +76,7 @@ function Lessons() {
               disabled={!open}
               accessibilityRole="button"
               accessibilityState={{ disabled: !open }}
-              accessibilityLabel={`${l.app}, ${l.kind}. ${finished ? `Done. ${l.teaches}` : 'Open'}`}
+              accessibilityLabel={`${l.app}, ${l.kind}. ${finished ? `Done. ${l.teaches}` : partly ? 'It knows a little. Open' : 'Open'}`}
               onPress={() => {
                 dispatch({ type: 'enter', lesson: l.id });
                 router.push({ pathname: '/lesson/[id]', params: { id: l.id } });
@@ -87,7 +88,7 @@ function Lessons() {
               <T size="big" maxFontSizeMultiplier={1.3}>{l.emoji}</T>
               <View style={{ flex: 1 }}>
                 <T bold color={up ? '#FFF' : undefined}>{l.app}</T>
-                <T size="small" color={up ? '#FFF' : DIM}>{finished ? l.teaches : l.kind}</T>
+                <T size="small" color={up ? '#FFF' : DIM}>{finished ? l.teaches : partly ? `${l.kind} · knows a little` : l.kind}</T>
               </View>
               {finished && <T bold color={ACID}>✓</T>}
               {up && <T bold color="#FFF">Open</T>}

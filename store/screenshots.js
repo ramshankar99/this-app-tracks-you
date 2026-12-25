@@ -60,7 +60,7 @@ async function play(browser, url, viewport) {
     await pause();
   };
 
-  await open('Try all nine');
+  await open('Try all seven');
   await open(/^Joinish/);
   await pause(300);
   const noticed = await shot('It notices before you do anything');
@@ -81,10 +81,6 @@ async function play(browser, url, viewport) {
   for (const photo of ['Dog walk', 'Workout', 'Sunset']) await page.getByRole('checkbox', { name: photo }).click();
   const photos = await shot('Photos say more than the picture');
   await tap('Share these', 'Friends');
-  await open('Next: Peoplish');
-  await tap('Share my 214');
-  for (const name of ['Landlord', 'Vet']) await page.getByRole('checkbox', { name }).click();
-  await tap('Next', 'A group chat');
   const knows = await shot('Small answers add up');
   await open('See my profile');
   await pause(2500);

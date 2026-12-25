@@ -2,10 +2,10 @@ import * as Battery from 'expo-battery';
 import * as Device from 'expo-device';
 import { getCalendars, getLocales } from 'expo-localization';
 import { useEffect, useState } from 'react';
-import { TextInput } from 'react-native';
+import { Keyboard, TextInput } from 'react-native';
 
 import type { SignalId, Signals } from '../../content/signals.ts';
-import { useStore } from '../../state';
+import { useStep, useStore } from '../../state';
 import { Button, T } from '../ui';
 import { Choice, Fake, type LessonProps } from './kit';
 
@@ -29,12 +29,11 @@ export const readPhoneAge = () => (Device.deviceYearClass ? Math.max(0, new Date
 
 export function Joinish({ finish }: LessonProps) {
   const { record } = useStore();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useStep();
   const [name, setName] = useState('');
 
   useEffect(() => {
-    const phoneAge = readPhoneAge();
-    record({ ...readPhone(), phoneAge }, [phoneAge === undefined ? 'timeZone' : 'phoneAge']);
+    record({ ...readPhone(), phoneAge: readPhoneAge() }, ['phoneAge']);
     // Once, on arrival: the point is that this happens before the user does anything.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -46,7 +45,7 @@ export function Joinish({ finish }: LessonProps) {
   const signIn = async (how: 'email' | 'social') => {
     finish();
     const battery = await batteryPercent();
-    record({ signIn: how, hour: new Date().getHours(), battery }, [battery === undefined ? 'signIn' : 'battery']);
+    record({ signIn: how, hour: new Date().getHours(), battery }, ['battery']);
   };
 
   return (
@@ -68,7 +67,7 @@ export function Joinish({ finish }: LessonProps) {
             placeholderTextColor="#666C99"
             style={{ minHeight: 56, borderRadius: 14, borderWidth: 2, borderColor: BLUE, paddingHorizontal: 16, fontSize: 20, color: NAVY, backgroundColor: '#FFF' }}
           />
-          <Button title={name ? 'Next' : 'Skip'} bg={BLUE} fg="#FFF" onPress={() => next({ name: name || undefined, language: readLanguage() }, ['language'])} />
+          <Button title={name ? 'Next' : 'Skip'} bg={BLUE} fg="#FFF" onPress={() => { Keyboard.dismiss(); next({ name: name || undefined, language: readLanguage() }, ['language']); }} />
         </>
       )}
       {step === 1 && (

@@ -10,7 +10,7 @@ Your phone model and its age, language, time zone, clock and battery level, plus
 
 ## What it only pretends to read
 
-Your photos, contacts, location, microphone and health data. Those lessons are made up. The app never asks for access to any of them.
+Your photos, location and health data. Those lessons are made up. The app never asks for access to any of them.
 
 ## What it keeps
 
@@ -36,4 +36,4 @@ If you share crash data with app developers in your phone settings, Apple or Goo
 
 Open an issue at github.com/ramshankar99/this-app-tracks-you.
 
-Last changed 24 December 2026.
+Last changed 25 December 2026.

@@ -6,28 +6,28 @@ import { LESSONS } from '../src/content/lessons.ts';
 import { personaOf, publicPart, usesOf } from '../src/content/persona.ts';
 import { PRIVACY, PRIVACY_DATE } from '../src/content/privacy.ts';
 import { RULES, guessesFrom } from '../src/content/rules.ts';
-import { SIGNALS, chipFor, sleepLeft, type SignalId, type Signals } from '../src/content/signals.ts';
+import { SIGNALS, cardFor, type SignalId, type Signals } from '../src/content/signals.ts';
 
 const student: Signals = {
   phoneModel: 'Samsung Galaxy A14 5G', phoneAge: 5, timeZone: 'Europe/London', name: 'Sam', language: 'en-GB', ageBand: '18–24',
   hour: 1, signIn: 'social', battery: 12, likes: ['Gaming', 'Food'], linger: { topic: 'Fitness', secs: 9 }, skim: { topic: 'Money', secs: 1 }, backTo: 'Food',
   at9: 'campus', at18: 'cafe', at23: 'canal', sat: 'venue', mapSecs: 2, tier: 'low', pickSecs: 1, compared: true, gift: 'game',
-  timer: 'bought', timerSecs: 4, plan: 'quiet', want: 'Not sure yet', energy: 'out', slowest: { name: 'Robin', secs: 8, liked: false },
+  timer: 'bought', timerSecs: 4, plan: 'quiet', energy: 'out', slowest: { name: 'Robin', secs: 8, liked: false },
   bedtime: 26, activity: 'rarely', goal: 'routine', lateBy: 0,
-  photoAccess: 'all', photoPlace: 'venue', photoTime: 'evening', faces: 'friends', contacts: 'all', names: ['landlord'], closest: 'group', wakeAsk: 'snooze', alarm: 8, nightAsk: 'timer',
+  photoAccess: 'all', photoPlace: 'venue', photoTime: 'evening', faces: 'friends',
 };
 const parent: Signals = {
   phoneModel: 'iPhone 18 Pro Max', phoneAge: 0, timeZone: 'America/Argentina/Buenos_Aires', name: 'Alex', language: 'es-AR', ageBand: '40–59',
   hour: 20, signIn: 'email', battery: 88, likes: ['Travel'], linger: { topic: 'Travel', secs: 5 }, at9: 'office', at18: 'gym', at23: 'hill', sat: 'park',
-  mapSecs: 4, tier: 'high', pickSecs: 3, compared: false, gift: 'baby', timer: 'left', timerSecs: 20, plan: 'trip', want: 'Something serious',
+  mapSecs: 4, tier: 'high', pickSecs: 3, compared: false, gift: 'baby', timer: 'left', timerSecs: 20, plan: 'trip',
   energy: 'mixed', slowest: { name: 'Noor', secs: 6, liked: true }, bedtime: 22, activity: 'daily', goal: 'slow', lateBy: 0,
-  photoAccess: 'some', photoPlace: 'park', photoTime: 'morning', faces: 'family', contacts: 'none', names: ['sitter', 'plumber', 'boss'], closest: 'work', wakeAsk: 'traffic', alarm: 6, nightAsk: 'call',
+  photoAccess: 'some', photoPlace: 'park', photoTime: 'morning', faces: 'family',
 };
 const homebody: Signals = {
   timeZone: 'Asia/Tokyo', name: 'Jo', language: 'ja-JP', ageBand: '60+', hour: 23, signIn: 'email', likes: [], linger: { topic: 'Pets', secs: 7 },
   at9: 'hill', at18: 'hill', at23: 'hill', sat: 'hill', mapSecs: 6, tier: 'mid', pickSecs: 12, compared: false, gift: 'dog', timer: 'bought', timerSecs: 30,
-  plan: 'party', want: 'New friends', energy: 'in', bedtime: 22, activity: 'some', goal: 'sleep', lateBy: 1,
-  photoAccess: 'some', faces: 'things', contacts: 'none', names: ['vet'], closest: 'family', wakeAsk: 'news', alarm: 0, nightAsk: 'music',
+  plan: 'party', energy: 'in', bedtime: 22, activity: 'some', goal: 'sleep', lateBy: 1,
+  photoAccess: 'some', faces: 'things',
 };
 const people = { student, parent, homebody };
 const words = (t: string) => t.trim().split(/\s+/).length;
@@ -85,23 +85,18 @@ test('rules only claim lessons their evidence came from', () => {
 });
 
 test('copy stays short', () => {
-  for (const id of Object.keys(SIGNALS) as SignalId[]) {
-    assert.ok(words(SIGNALS[id].why) <= 20, `${id} why: ${words(SIGNALS[id].why)}`);
-    for (const s of Object.values(people)) if (s[id] !== undefined) assert.ok(words(chipFor(id, s)) <= 8, chipFor(id, s));
-  }
   // Values the three people above do not cover.
   const variants: Signals[] = [
-    { goal: 'energy', tier: 'mid', gift: 'dog', plan: 'project', energy: 'none', bedtime: 24, activity: 'some', faces: 'me', closest: 'friend', wakeAsk: 'weather', nightAsk: 'lights', sleepLeft: 5, names: [] },
+    { energy: 'none' },
     { linger: { topic: 'Fitness', secs: 30 }, phoneAge: 10, slowest: { name: 'Robin', secs: 30, liked: true } },
   ];
-  for (const s of variants) for (const id of Object.keys(s) as SignalId[]) assert.ok(words(chipFor(id, s)) <= 8, chipFor(id, s));
+  for (const s of [...Object.values(people), ...variants]) {
+    for (const id of Object.keys(SIGNALS) as SignalId[]) {
+      const card = cardFor(id, s);
+      if (card) assert.ok(words(card.text) <= 8 && words(card.why) <= 20, `${id}: ${card.text}`);
+    }
+  }
   assert.deepEqual(PROTECT.map((p) => p.lesson), LESSONS.map((l) => l.id));
-});
-
-test('sleep left needs a clear bedtime and alarm', () => {
-  assert.equal(sleepLeft(26, 5), 5);
-  assert.equal(sleepLeft(24, 7), 9);
-  for (const [bed, alarm] of [[undefined, 6], [22, 6], [26, 0], [26, 8]] as const) assert.equal(sleepLeft(bed, alarm), undefined);
 });
 
 test('a shared picture never offers home, family or movements', () => {
@@ -151,7 +146,7 @@ test('people get visibly different characters', () => {
   assert.equal(new Set(looks.map((l) => JSON.stringify(l))).size, looks.length);
   // Nothing private changes the character.
   const s = people.student;
-  assert.deepEqual(personaOf({ ...s, gift: 'baby', at9: 'hill', at23: 'park', names: ['vet'], photoPlace: 'gym', timeZone: 'Asia/Tokyo' }).look, personaOf(s).look);
+  assert.deepEqual(personaOf({ ...s, gift: 'baby', at9: 'hill', at23: 'park', photoPlace: 'gym', timeZone: 'Asia/Tokyo' }).look, personaOf(s).look);
 });
 
 test('every setting is offered, best fit first', () => {
@@ -174,4 +169,21 @@ test('PRIVACY.md matches the policy in the app', () => {
   const md = readFileSync('PRIVACY.md', 'utf8');
   for (const { title, text } of PRIVACY) assert.ok(md.includes(`## ${title}\n\n${text}\n`), title);
   assert.ok(md.includes(PRIVACY_DATE));
+});
+
+test('a guess marked wrong is not offered for sharing', () => {
+  for (const s of Object.values(people)) {
+    const [first] = shareable(guessesFrom(s));
+    assert.ok(!shareable(guessesFrom(s), [first.id]).some((g) => g.id === first.id));
+  }
+});
+
+test('only the example with a source says it has happened', () => {
+  const risk = (s: Signals) => usesOf(s).find((u) => u.id === 'insurer')!;
+  for (const s of [...Object.values(people), {}]) {
+    const { status, example } = risk(s);
+    assert.equal(status === 'Has happened', example.startsWith('Car'), example);
+  }
+  assert.equal(risk({ bedtime: 26 }).status, 'Has happened');
+  assert.equal(risk({ at9: 'office', at23: 'hill', bedtime: 26 }).status, 'Possible');
 });

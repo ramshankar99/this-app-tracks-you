@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SIGNALS, chipFor } from '../content/signals.ts';
 import { buzz } from '../buzz';
+import type { Card } from '../content/signals.ts';
 import { useStore } from '../state';
 import { ACID, Button, INK, T, useReducedMotion } from './ui';
 
@@ -11,7 +11,7 @@ import { ACID, Button, INK, T, useReducedMotion } from './ui';
 const GUARD_MS = 300;
 let hinted = false; // the tip about tapping anywhere is only needed once
 
-/** Shows the first queued signal and blocks the lesson underneath until just after it is dismissed. */
+/** Shows the first queued card and blocks the lesson underneath until just after it is dismissed. */
 export function NotedChip() {
   const { queue } = useStore();
   const showing = queue.length > 0;
@@ -20,29 +20,26 @@ export function NotedChip() {
     const t = setTimeout(() => setClear(!showing), showing ? 0 : GUARD_MS);
     return () => clearTimeout(t);
   }, [showing]);
-  if (showing) return <Chip key={queue[0]} />;
+  if (showing) return <Chip key={queue[0].text} card={queue[0]} />;
   return clear ? null : <View style={StyleSheet.absoluteFill} />;
 }
 
-function Chip() {
-  const { queue, signals, insight, dispatch } = useStore();
-  const id = queue[0];
-  const text = insight?.guess ?? chipFor(id, signals);
-  const { silent, why } = SIGNALS[id];
+function Chip({ card: { heading, text, why, open: unfolded } }: { card: Card }) {
+  const { dispatch } = useStore();
   const [hint] = useState(!hinted);
   useEffect(() => {
     hinted = true;
     buzz();
   }, []);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(unfolded);
   const [shownAt] = useState(() => Date.now());
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const [y] = useState(() => new Animated.Value(60));
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`Noted. ${text} ${insight?.because ?? ''}`);
-  }, [text, insight]);
+    AccessibilityInfo.announceForAccessibility(`Noted. ${text} ${unfolded ? why : ''}`);
+  }, [text, unfolded, why]);
   useEffect(() => {
     if (reduced) return y.setValue(0);
     const slide = Animated.spring(y, { toValue: 0, speed: 18, bounciness: 6, useNativeDriver: true });
@@ -60,11 +57,11 @@ function Chip() {
       <Pressable testID="chip-scrim" accessible={false} focusable={false} aria-hidden onPress={dismiss} style={StyleSheet.absoluteFill} />
       <Animated.View style={[styles.card, { paddingBottom: insets.bottom + 16, transform: [{ translateY: y }] }]}>
         <ScrollView style={{ flexGrow: 0, flexShrink: 1 }}>
-          {insight ? (
+          {unfolded ? (
             <View accessible style={{ gap: 4 }}>
-              <T mono size="small" color={INK}>IT GUESSED</T>
+              <T mono size="small" color={INK}>{heading}</T>
               <T bold size="mid" color={INK}>{text}</T>
-              <T color={INK}>{insight.because}</T>
+              <T color={INK}>{why}</T>
             </View>
           ) : <Pressable
             accessibilityRole="button"
@@ -72,7 +69,7 @@ function Chip() {
             accessibilityState={{ expanded: open }}
             onPress={() => setOpen(!open)}
             style={{ gap: 4, minHeight: 44 }}>
-            <T mono size="small" color={INK}>{silent ? 'NOTED, SILENTLY' : 'NOTED'}</T>
+            <T mono size="small" color={INK}>{heading}</T>
             <T bold size="mid" color={INK}>{text}</T>
             {open ? <T color={INK}>{why}</T> : <T color={INK} style={{ textDecorationLine: 'underline' }}>Why it matters</T>}
           </Pressable>}
