@@ -23,12 +23,6 @@ export const PROTECT = [
   { lesson: 7, does: 'Share a photo without its location',
     ios: 'Photos › Share › Options. Turn off “Location”.',
     android: 'Camera › Settings. Turn off saving the location. The name varies.' },
-  { lesson: 8, does: 'Check who can read your contacts',
-    ios: 'Settings › Privacy & Security › Contacts › pick an app.',
-    android: 'Settings › Security & privacy › Privacy › Permission manager › Contacts.' },
-  { lesson: 9, does: 'Check who can use your microphone',
-    ios: 'Settings › Privacy & Security › Microphone.',
-    android: 'Settings › Security & privacy › Privacy › Permission manager › Microphone.' },
 ];
 
 /** The three settings that fit this profile best come first: the ones for the apps its strongest guesses came from. */
@@ -39,7 +33,7 @@ export function protectFor(guesses: Guess[]) {
 }
 
 // Where someone lives, who they live with and when they are out: funny in private, risky in a feed.
-const PRIVATE = ['where', 'home', 'housing', 'empty', 'work', 'weekend', 'regular', 'mornings', 'people', 'evenings', 'faces', 'closest'];
+const PRIVATE = ['where', 'home', 'empty', 'work', 'weekend', 'regular', 'people', 'faces'];
 
-/** The guesses that may go in a shared picture. */
-export const shareable = (guesses: Guess[]) => guesses.filter((g) => !PRIVATE.includes(g.group));
+/** The guesses that may go in a shared picture. `wrong` holds the ids of guesses the user marked "That's not me". */
+export const shareable = (guesses: Guess[], wrong: string[] = []) => guesses.filter((g) => !PRIVATE.includes(g.group) && !wrong.includes(g.id));

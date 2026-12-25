@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { PlaceId } from '../../content/signals.ts';
-import { useStore } from '../../state';
+import { useStep, useStore } from '../../state';
 import { Button, T } from '../ui';
 import { Choice, Fake, type LessonProps } from './kit';
 
@@ -38,7 +38,7 @@ function readPhotos(ids: string[]) {
 
 export function Snapish({ finish }: LessonProps) {
   const { record } = useStore();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useStep();
   const [chosen, setChosen] = useState<string[]>([]);
 
   const allow = (photoAccess: 'all' | 'some') => {

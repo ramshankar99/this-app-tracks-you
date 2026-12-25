@@ -2,42 +2,39 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useS
 
 import { LESSONS } from './content/lessons.ts';
 import { guessesFrom, type Guess } from './content/rules.ts';
-import { SIGNALS, type SignalId, type Signals } from './content/signals.ts';
+import { SIGNALS, cardFor, type Card, type SignalId, type Signals } from './content/signals.ts';
 import { forget, load, save, type Saved } from './save';
 
 // Everything lives here, in memory. Closing the app erases it, unless the user turned on `keep`.
 type State = {
   started: boolean;
   signals: Signals;
-  queue: SignalId[]; // chips waiting to be shown, one at a time
+  queue: Card[]; // cards waiting to be shown, one at a time
   done: number[];
   quick: boolean; // finished the quick version
-  insight: Insight | null; // a guess to show on the next chip, in place of the signal
   playing: number | null; // the open lesson, 0 for the quick version
   before: Signals | null; // what was known before the open lesson, to go back to if it is left early
   told: string[]; // guess ids already shown in a "What it knows now"
-  eyeOpen: boolean;
+  wrong: string[]; // guess ids marked "That's not me"
   keep: boolean; // save finished lessons on this phone
   trouble: string | null; // saving or deleting failed, in words for the user
 };
 
-type Insight = Pick<Guess, 'guess' | 'because'>;
-
 type Action =
   | { type: 'start' }
   | { type: 'enter'; lesson?: number } // no lesson means the quick version
-  | { type: 'record'; signals: Signals; show?: SignalId[]; insight?: Insight } // show: which ones get a chip
+  | { type: 'record'; signals: Signals; cards: Card[] }
   | { type: 'chipSeen' }
   | { type: 'finish'; lesson: number; told: string[] }
   | { type: 'finishQuick' }
   | { type: 'leave'; lesson: number }
-  | { type: 'eye'; open: boolean }
+  | { type: 'wrong'; id: string } // marks a guess wrong, or right again
   | { type: 'keep'; on: boolean }
   | { type: 'restore'; saved: Saved }
   | { type: 'trouble'; text: string }
   | { type: 'erase' };
 
-const EMPTY: State = { started: false, signals: {}, queue: [], insight: null, done: [], quick: false, playing: null, before: null, told: [], eyeOpen: false, keep: false, trouble: null };
+const EMPTY: State = { started: false, signals: {}, queue: [], done: [], quick: false, playing: null, before: null, told: [], wrong: [], keep: false, trouble: null };
 
 function reducer(state: State, a: Action): State {
   switch (a.type) {
@@ -56,20 +53,19 @@ function reducer(state: State, a: Action): State {
       return {
         ...state,
         signals: { ...state.signals, ...Object.fromEntries(known) },
-        queue: [...state.queue, ...known.map(([id]) => id as SignalId).filter((id) => a.show?.includes(id))],
-        insight: a.insight ?? state.insight,
+        queue: [...state.queue, ...a.cards],
       };
     }
     case 'chipSeen':
-      return { ...state, queue: state.queue.slice(1), insight: null };
+      return { ...state, queue: state.queue.slice(1) };
     case 'finish':
       return { ...state, playing: null, before: null, done: [...new Set([...state.done, a.lesson])], told: [...state.told, ...a.told] };
     case 'finishQuick':
       return { ...state, playing: null, before: null, quick: true };
     case 'leave': // an unfinished lesson leaves nothing behind. By now the next one may be open, so check which it is.
-      return state.before && state.playing === a.lesson ? { ...state, queue: [], insight: null, signals: state.before, playing: null, before: null } : state;
-    case 'eye':
-      return { ...state, eyeOpen: a.open };
+      return state.before && state.playing === a.lesson ? { ...state, queue: [], signals: state.before, playing: null, before: null } : state;
+    case 'wrong':
+      return { ...state, wrong: state.wrong.includes(a.id) ? state.wrong.filter((id) => id !== a.id) : [...state.wrong, a.id] };
     case 'keep':
       return { ...state, keep: a.on, trouble: null };
     case 'restore':
@@ -86,9 +82,10 @@ type Store = State & {
   count: number;
   allDone: boolean;
   hasProfile: boolean; // finished at least one lesson, or the quick version
-  paused: boolean; // a chip or the Eye covers the lesson
+  paused: boolean; // a card covers the lesson
   dispatch: (a: Action) => void;
-  record: (signals: Signals, show?: SignalId[], insight?: Insight) => void; // only signals in `show` interrupt with a chip
+  /** Only signals in `show` interrupt with a card, or `guess` does in their place. */
+  record: (signals: Signals, show?: SignalId[], guess?: Guess) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -96,7 +93,7 @@ const Ctx = createContext<Store | null>(null);
 export function Provider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, EMPTY);
   const [loaded, setLoaded] = useState(false);
-  const { keep, before, signals, done, quick, told } = state;
+  const { keep, before, signals, done, quick, told, wrong } = state;
 
   useEffect(() => {
     load().then((saved) => {
@@ -106,8 +103,8 @@ export function Provider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (!loaded || !keep || before) return; // an open lesson is not saved until it is finished
-    save({ signals, done, quick, told }).catch(() => dispatch({ type: 'trouble', text: 'Saving failed. Closing the app erases everything new.' }));
-  }, [loaded, keep, before, signals, done, quick, told]);
+    save({ signals, done, quick, told, wrong }).catch(() => dispatch({ type: 'trouble', text: 'Saving failed. Closing the app erases everything new.' }));
+  }, [loaded, keep, before, signals, done, quick, told, wrong]);
   useEffect(() => {
     if (!loaded || keep) return;
     forget().catch(() => dispatch({ type: 'trouble', text: 'The saved copy could not be deleted. Delete the app to remove it.' }));
@@ -120,9 +117,15 @@ export function Provider({ children }: { children: ReactNode }) {
       count: Object.keys(state.signals).length - state.queue.length,
       allDone: state.done.length === LESSONS.length,
       hasProfile: state.quick || state.done.length > 0,
-      paused: state.queue.length > 0 || state.eyeOpen,
+      paused: state.queue.length > 0,
       dispatch,
-      record: (signals, show, insight) => dispatch({ type: 'record', signals, show, insight }),
+      record: (signals, show = [], guess) => dispatch({
+        type: 'record',
+        signals,
+        cards: guess
+          ? [{ heading: 'IT GUESSED', text: guess.guess, why: guess.because, open: true }]
+          : show.map((id) => cardFor(id, signals)).filter((c) => c !== undefined),
+      }),
     }),
     [state],
   );
@@ -131,7 +134,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
 export const useStore = () => useContext(Ctx)!;
 
-/** Seconds since the last lap, not counting time spent on a chip or the Eye. Capped, in case the phone was put down. */
+/** Seconds since the last lap, not counting time spent on a card. Capped, in case the phone was put down. */
 export function useStopwatch() {
   const { paused } = useStore();
   const t = useRef({ total: 0, since: 0 });
@@ -149,4 +152,13 @@ export function useStopwatch() {
     t.current = { total: 0, since: now };
     return Math.min(ms / 1000, 60);
   };
+}
+
+/** The step of a lesson. A new step waits until the card about the last answer is closed. */
+export function useStep() {
+  const { paused } = useStore();
+  const [step, setStep] = useState(0);
+  const [next, setNext] = useState(0);
+  if (!paused && step !== next) setStep(next);
+  return [step, setNext] as const;
 }

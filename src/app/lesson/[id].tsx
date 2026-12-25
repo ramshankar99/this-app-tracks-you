@@ -3,24 +3,22 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GuessRow, TopBar } from '../../components/Eye';
+import { TopBar } from '../../components/Eye';
 import { NotedChip } from '../../components/NotedChip';
-import { Askish } from '../../components/lessons/Askish';
 import { Buyish } from '../../components/lessons/Buyish';
 import { Joinish } from '../../components/lessons/Joinish';
-import { Peoplish } from '../../components/lessons/Peoplish';
 import { Scrollish } from '../../components/lessons/Scrollish';
 import { Snapish } from '../../components/lessons/Snapish';
 import { Dateish } from '../../components/lessons/Dateish';
 import { Fitish } from '../../components/lessons/Fitish';
 import { Mapish } from '../../components/lessons/Mapish';
-import { Button, DIM, INK, PAPER, T } from '../../components/ui';
+import { Button, DIM, INK, LINE, PAPER, T } from '../../components/ui';
 import { LESSONS, type Lesson } from '../../content/lessons.ts';
 import type { SignalId } from '../../content/signals.ts';
 import { useStore } from '../../state';
 
-const APPS = [Joinish, Scrollish, Mapish, Buyish, Dateish, Fitish, Snapish, Peoplish, Askish];
-const LAST: SignalId[] = ['signIn', 'likes', 'sat', 'timer', 'energy', 'goal', 'faces', 'closest', 'nightAsk'];
+const APPS = [Joinish, Scrollish, Mapish, Buyish, Dateish, Fitish, Snapish];
+const LAST: SignalId[] = ['signIn', 'likes', 'sat', 'timer', 'energy', 'goal', 'faces'];
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -69,8 +67,13 @@ function KnowsNow({ lesson }: { lesson: Lesson }) {
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <T bold size="big" accessibilityRole="header">What it knows now</T>
-        {shown.length ? shown.map((g) => <GuessRow key={g.id} guess={g.guess} because={g.because} confidence={g.confidence} />) : <T>Nothing new. Suspicious.</T>}
-        {more > 0 && <T color={DIM}>{`Plus ${more} more. Tap the Eye.`}</T>}
+        {shown.length ? shown.map((g) => (
+          <View key={g.id} accessible style={{ borderTopWidth: 1, borderColor: LINE, paddingTop: 12, gap: 2 }}>
+            <T bold>{g.guess}</T>
+            <T size="small" color={DIM}>{g.because}</T>
+          </View>
+        )) : <T>Nothing new. Suspicious.</T>}
+        {more > 0 && <T color={DIM}>{`Plus ${more} more in your profile.`}</T>}
         <T bold size="mid" style={{ marginTop: 12 }}>{lesson.teaches}</T>
       </ScrollView>
       <View style={{ padding: 20, gap: 10 }}>

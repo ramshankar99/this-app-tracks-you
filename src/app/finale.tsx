@@ -1,56 +1,44 @@
-import { Redirect, router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { BackHandler, Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { buzz } from '../buzz';
 import { TopBar } from '../components/Eye';
 import { KeepToggle } from '../components/KeepToggle';
 import { Figure } from '../components/Persona';
-import { ACID, Button, DIM, FadeIn, INK, LINE, PANEL, PAPER, T } from '../components/ui';
+import { ACID, Button, DIM, FadeIn, INK, LINE, PANEL, PAPER, Page, T } from '../components/ui';
 import { protectFor } from '../content/finale.ts';
 import { LESSONS } from '../content/lessons.ts';
 import { personaOf, usesOf, type Stat, type Use } from '../content/persona.ts';
-import { SIGNALS, type SignalId } from '../content/signals.ts';
+import { knownFrom } from '../content/signals.ts';
 import { useStore } from '../state';
 
-const STEPS = [Meet, Uses, TakeBack, Erase];
-type StepProps = { next: () => void; wrong: string[]; setWrong: (ids: string[]) => void };
+const STEPS = [Meet, Uses, TakeBack];
+type StepProps = { next: () => void };
 const FIRST = 6; // guesses shown before "+ more"
 const CLUE_MS = 450; // between one clue on the card and the next
 
 export default function Finale() {
   const { hasProfile } = useStore();
   const [step, setStep] = useState(0);
-  const [wrong, setWrong] = useState<string[]>([]); // ids of guesses marked "Not me"
-  useEffect(() => {
-    if (Platform.OS !== 'android' || !step || !hasProfile) return;
+  // Only while this screen is in front, so Back still works on the ones opened from it.
+  useFocusEffect(useCallback(() => {
+    if (Platform.OS !== 'android' || !step) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       setStep(step - 1);
       return true;
     });
     return () => sub.remove();
-  }, [step, hasProfile]);
-  if (!hasProfile && step < STEPS.length - 1) return <Redirect href="/" />;
+  }, [step]));
+  if (!hasProfile) return <Redirect href="/" />;
   const Step = STEPS[step];
   const back = () => (step ? setStep(step - 1) : router.dismissTo('/'));
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: INK }}>
-      {hasProfile && <TopBar eye={false} exit={step ? { text: 'Back', label: 'Back', onPress: back } : { text: 'All apps', label: 'All apps', onPress: back }} />}
-      <Step key={step} next={() => setStep(step + 1)} wrong={wrong} setWrong={setWrong} />
+      <TopBar eye={false} exit={step ? { text: 'Back', label: 'Back', onPress: back } : { text: 'All apps', label: 'All apps', onPress: back }} />
+      <Step key={step} next={() => (step < STEPS.length - 1 ? setStep(step + 1) : router.push('/erase'))} />
     </SafeAreaView>
-  );
-}
-
-function Page({ title, children, action }: { title?: string; children: ReactNode; action: ReactNode }) {
-  return (
-    <>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingVertical: 4, gap: 14 }}>
-        {title && <T bold size="huge" accessibilityRole="header">{title}</T>}
-        {children}
-      </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingVertical: 12, gap: 10 }}>{action}</View>
-    </>
   );
 }
 
@@ -63,7 +51,7 @@ function useOpenLesson() {
 }
 
 /** The digital copy: who it says you are, and the three things a seller would want to know. */
-function Meet({ next, wrong, setWrong }: StepProps) {
+function Meet({ next }: StepProps) {
   const { signals } = useStore();
   const openLesson = useOpenLesson();
   const persona = personaOf(signals);
@@ -87,7 +75,7 @@ function Meet({ next, wrong, setWrong }: StepProps) {
           </View>
         </View>
       </View>
-      <Reasons wrong={wrong} setWrong={setWrong} />
+      <Reasons />
       <Button title="Make a picture to share" quiet fg={PAPER} onPress={() => router.push('/share')} />
       <KeepToggle />
     </Page>
@@ -113,16 +101,15 @@ function Clue({ stat: { label, lesson, clue }, open }: { stat: Stat; open: (less
 }
 
 /** Every guess as a chip. Tapping one shows which small action gave it away. */
-function Reasons({ wrong, setWrong }: Pick<StepProps, 'wrong' | 'setWrong'>) {
-  const { guesses, done, signals } = useStore();
+function Reasons() {
+  const { guesses, done, signals, wrong, dispatch } = useStore();
   const openLesson = useOpenLesson();
   const [picked, setPicked] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const g = guesses.find((x) => x.id === picked) ?? guesses[0];
   // Suggest the app that would add the most: one that has not asked anything yet, if there is one.
-  const asked = (id: number) => (Object.keys(signals) as SignalId[]).some((s) => SIGNALS[s].lesson === id);
   const left = LESSONS.filter((l) => !done.includes(l.id));
-  const more = left.find((l) => !asked(l.id)) ?? left[0];
+  const more = left.find((l) => !knownFrom(l.id, signals)) ?? left[0];
   const no = !!g && wrong.includes(g.id);
   return (
     <View style={{ gap: 10 }}>
@@ -135,7 +122,7 @@ function Reasons({ wrong, setWrong }: Pick<StepProps, 'wrong' | 'setWrong'>) {
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => setWrong(no ? wrong.filter((id) => id !== g.id) : [...wrong, g.id])}
+            onPress={() => dispatch({ type: 'wrong', id: g.id })}
             style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <T bold size="small" color={ACID}>{no ? 'It is me after all' : 'That’s not me'}</T>
           </Pressable>
@@ -167,8 +154,9 @@ function Reasons({ wrong, setWrong }: Pick<StepProps, 'wrong' | 'setWrong'>) {
 const chip = { minHeight: 44, borderRadius: 22, borderWidth: 1.5, paddingHorizontal: 14, justifyContent: 'center' } as const;
 
 /** What the persona is good for: one worked example per buyer, switched with the tabs under the thumb. */
-function Uses({ next, wrong }: StepProps) {
-  const { signals } = useStore();
+function Uses({ next }: StepProps) {
+  const { signals, guesses, wrong: marked } = useStore();
+  const wrong = guesses.filter((g) => marked.includes(g.id));
   const uses = usesOf(signals);
   const [at, setAt] = useState(0);
   const use = uses[at];
@@ -291,26 +279,6 @@ function TakeBack({ next }: StepProps) {
       ))}
       {!all && <Button title={`Show all ${settings.length}`} quiet fg={PAPER} onPress={() => setAll(true)} />}
       <T size="small" color={DIM}>Menu names can differ between phones. This app never guesses your health, sexuality, religion, politics, ethnicity or immigration status. Real companies may.</T>
-    </Page>
-  );
-}
-
-function Erase() {
-  const { guesses, signals, hasProfile, trouble, dispatch } = useStore();
-  if (!hasProfile) {
-    return (
-      <Page title="Who are you?" action={<Button title="Start again" onPress={() => router.dismissTo('/')} />}>
-        <View style={{ alignItems: 'center', paddingVertical: 20 }}><Figure look={null} size={220} /></View>
-        <T size="mid">{trouble ?? 'We have no idea. It is all gone.'}</T>
-        <T color={DIM}>Most apps do not have this button.</T>
-      </Page>
-    );
-  }
-  const persona = personaOf(signals);
-  return (
-    <Page title="Erase me" action={<Button title="Erase me" onPress={() => dispatch({ type: 'erase' })} />}>
-      <View style={{ alignItems: 'center', backgroundColor: ACID, borderRadius: 26, paddingVertical: 20 }}><Figure look={persona.look} size={220} /></View>
-      <T size="mid">{`${persona.name}, made from ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'} and held only on this phone.`}</T>
     </Page>
   );
 }

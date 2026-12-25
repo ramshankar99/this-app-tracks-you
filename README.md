@@ -1,12 +1,12 @@
 # This App Tracks You
 
-It doesn't. It walks you through nine tiny fake apps, points out what each tap gives away, then shows the profile it built and who would want it.
+It doesn't. It walks you through seven tiny fake apps, points out what each tap gives away, then shows the profile it built and who would want it.
 
-Short on time? The one-minute version asks six questions and goes straight to the profile. You can also see the profile after any app, and fill in the gaps from there.
+Short on time? The one-minute version tries one thing from six of them and goes straight to the profile. You can also see the profile after any app, and fill in the gaps from there.
 
 ## The promise
 
-- No network code, accounts, analytics or permission prompts. [`PRIVACY.md`](PRIVACY.md) is the full policy, and the app shows the same text. The photos, contacts and voice apps are pretend, and never touch the real ones.
+- No network code, accounts, analytics or permission prompts. [`PRIVACY.md`](PRIVACY.md) is the full policy, and the app shows the same text. The photos app is pretend, and never touches your real ones.
 - A profile picture is made only when you tap "Share this picture", and goes only where you send it. It never offers your name, or guesses about your home, family or daily movements. If you choose "Save Image", iOS asks once for permission to add it to Photos.
 - Everything stays on the phone. By default it is held in memory, and closing the app erases it.
 - "Remember me on this phone" is off until you turn it on. It saves finished lessons on the phone only, and is left out of cloud backups. Turning it off, or "Erase me", deletes the saved copy.
@@ -40,13 +40,14 @@ npm run typecheck
 
 | File | What it holds |
 |---|---|
-| `src/content/signals.ts` | Everything the app can notice, with the chip text |
+| `src/content/signals.ts` | Everything the app can notice, with its card, if it has one |
 | `src/content/rules.ts` | Rules that turn signals into guesses |
 | `src/content/persona.ts` | The digital copy made from the signals, and what it could be used for |
 | `src/components/bodies.ts` | The ten bodies a character can have |
 | `src/content/finale.ts` | How to protect yourself, and what may go in a shared picture |
 | `src/components/lessons/` | One file per fake app |
 | `src/app/quick.tsx` | The one-minute version |
+| `src/app/erase.tsx` | Erasing everything |
 | `src/app/share.tsx` | The picture to share, with its preview |
 | `src/state.tsx` | All state, in memory |
 | `src/save.ts` | The optional save, the only thing written to the phone |

@@ -1,6 +1,4 @@
-import { useState } from 'react';
-
-import { useStore } from '../../state';
+import { useStep, useStore } from '../../state';
 import { T } from '../ui';
 import { Choice, Fake, type LessonProps } from './kit';
 
@@ -31,7 +29,7 @@ export function lateBy(bedtime: 22 | 24 | 26, hour: number) {
 
 export function Fitish({ finish }: LessonProps) {
   const { record } = useStore();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useStep();
   return (
     <Fake key={step} bg="#DDF5F7">
       <T bold size="mid" color="#0A6E86">fitish</T>
@@ -39,7 +37,7 @@ export function Fitish({ finish }: LessonProps) {
         <>
           <T bold size="big" color={TEAL}>When are you usually asleep?</T>
           {BEDS.map(({ bedtime, ...c }) => (
-            <Choice key={bedtime} {...c} color={TEAL} onPress={() => { record({ bedtime, lateBy: lateBy(bedtime, new Date().getHours()) }, ['lateBy']); setStep(1); }} />
+            <Choice key={bedtime} {...c} color={TEAL} onPress={() => { const late = lateBy(bedtime, new Date().getHours()); record({ bedtime, lateBy: late }, late ? ['lateBy'] : []); setStep(1); }} />
           ))}
         </>
       )}

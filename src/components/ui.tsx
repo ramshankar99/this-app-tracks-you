@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 
 export const INK = '#0B0C0A';
 export const PANEL = '#1A1C18';
@@ -65,6 +65,19 @@ export function FadeIn({ delay, style, children }: { delay: number; style?: Styl
     return () => a.stop();
   }, [delay, opacity, reduced]);
   return <Animated.View style={[style, { opacity }]}>{children}</Animated.View>;
+}
+
+/** A scrolling page with its buttons fixed at the bottom. */
+export function Page({ title, children, action }: { title?: string; children: ReactNode; action: ReactNode }) {
+  return (
+    <>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingVertical: 4, gap: 14 }}>
+        {title && <T bold size="huge" accessibilityRole="header">{title}</T>}
+        {children}
+      </ScrollView>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12, gap: 10 }}>{action}</View>
+    </>
+  );
 }
 
 const styles = StyleSheet.create({

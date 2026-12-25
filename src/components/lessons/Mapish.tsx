@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { PLACES, type PlaceId } from '../../content/signals.ts';
-import { useStopwatch, useStore } from '../../state';
+import { useStep, useStopwatch, useStore } from '../../state';
 import { T } from '../ui';
 import { Fake, type LessonProps } from './kit';
 
@@ -19,7 +19,7 @@ export function Mapish({ finish }: LessonProps) {
   const { record } = useStore();
   const lap = useStopwatch();
   const total = useRef(0);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useStep();
 
   const pick = (place: PlaceId) => {
     total.current += lap();

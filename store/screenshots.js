@@ -16,6 +16,11 @@ const load = () => {
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(__dirname, 'out');
+// So the opening screen names a phone, as it does in the real app.
+const PHONES = {
+  'app-store': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  'google-play': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36',
+};
 const SIZES = { 'app-store': [1320, 2868], 'google-play': [1080, 1920] };
 const EYE = `<svg viewBox="0 0 100 64"><path d="M0 32Q50-32 100 32Q50 96 0 32Z" fill="#E4FF1A"/><circle cx="50" cy="32" r="17" fill="#0B0C0A"/></svg>`;
 
@@ -31,8 +36,8 @@ function serve(dir) {
 }
 
 /** Plays the app once and returns [caption, picture] pairs, in store order. */
-async function play(browser, url, viewport) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 3, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
+async function play(browser, url, viewport, userAgent) {
+  const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor: 3, locale: 'en-GB', timezoneId: 'Europe/London', reducedMotion: 'reduce' });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.clock.install({ time: new Date('2027-01-14T19:30:00Z') }); // the same evening every time
@@ -60,10 +65,11 @@ async function play(browser, url, viewport) {
     await pause();
   };
 
-  await open('Try all nine');
-  await open(/^Joinish/);
+  await button('Try all seven').waitFor();
   await pause(300);
   const noticed = await shot('It notices before you do anything');
+  await open('Try all seven');
+  await open(/^Joinish/);
   await okay();
   await page.getByLabel('First name').fill('Sam');
   await tap('Next', '25–39', 'Continue with');
@@ -81,10 +87,6 @@ async function play(browser, url, viewport) {
   for (const photo of ['Dog walk', 'Workout', 'Sunset']) await page.getByRole('checkbox', { name: photo }).click();
   const photos = await shot('Photos say more than the picture');
   await tap('Share these', 'Friends');
-  await open('Next: Peoplish');
-  await tap('Share my 214');
-  for (const name of ['Landlord', 'Vet']) await page.getByRole('checkbox', { name }).click();
-  await tap('Next', 'A group chat');
   const knows = await shot('Small answers add up');
   await open('See my profile');
   await pause(2500);
@@ -117,7 +119,7 @@ async function main() {
       const bar = Math.round(h * 0.17); // room for the caption
       const inner = Math.round(w * 0.86);
       const view = { width: 390, height: Math.round((390 * (h - bar)) / inner) };
-      const shots = await play(browser, `http://127.0.0.1:${server.address().port}/`, view);
+      const shots = await play(browser, `http://127.0.0.1:${server.address().port}/`, view, PHONES[store]);
       fs.mkdirSync(path.join(OUT, store), { recursive: true });
       for (const [i, [caption, png]] of shots.entries()) {
         await render(browser, size, `

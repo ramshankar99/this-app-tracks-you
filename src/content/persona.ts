@@ -31,14 +31,11 @@ function hook(s: Signals): (Clue & { theme: Theme }) | undefined {
   if (s.gift === 'game') return as('Gaming', 'Games night', 'You chose the board game.');
   const place = [s.photoPlace, s.sat, s.at18].find((p) => p && AT[p]);
   if (place) return as(AT[place]!, PLACES[place].name, place === s.photoPlace ? `Your photos were taken at ${PLACES[place].name}.` : `Your map shows ${PLACES[place].name}.`);
-  if (s.names?.includes('vet')) return as('Pets', 'Pets', 'A vet is in your contacts.');
   if (s.activity === 'daily') return as('Fitness', 'Exercise', 'You said you move every day.');
   if (s.plan) {
     const [theme, value] = ({ party: ['Music', 'A night out'], trip: ['Travel', 'A quick trip'], quiet: ['Food', 'A night in'], project: ['Home', 'Projects'] } as const)[s.plan];
     return as(theme, value, 'You described your ideal weekend.');
   }
-  if (s.nightAsk === 'timer') return as('Food', 'Home cooking', 'You set a timer for the pasta.');
-  if (s.nightAsk === 'music') return as('Music', 'Calm music', 'You asked for something calm.');
 }
 
 /** What makes them say yes. `tip` is the best defence against it. */
@@ -46,8 +43,8 @@ function weakness(s: Signals): (Clue & { tip: string }) | undefined {
   if (quick(s)) return { emoji: '⏳', value: 'Countdowns', why: `You bought within ${secs(s.timerSecs!)}.`, tip: 'When a timer starts, close the app. Real offers come back.' };
   if (careful(s)) return { emoji: '🏷️', value: 'Discounts', why: s.tier === 'low' ? 'You chose the cheapest.' : 'You checked the price history.', tip: 'Ignore the “was” price. Look up what it cost last month.' };
   if (s.tier === 'high') return { emoji: '💎', value: 'The best one', why: 'You chose the most expensive.', tip: 'Ask what the cheaper one is missing. Often, nothing.' };
-  if (s.signIn === 'social' || s.photoAccess === 'all' || s.contacts === 'all') {
-    const why = s.photoAccess === 'all' ? 'You opened all your photos.' : s.contacts === 'all' ? 'You shared every contact.' : 'You took the one-tap sign-in.';
+  if (s.signIn === 'social' || s.photoAccess === 'all') {
+    const why = s.photoAccess === 'all' ? 'You opened all your photos.' : 'You took the one-tap sign-in.';
     return { emoji: '👆', value: 'One easy tap', why, tip: 'Try “Don’t allow” first. Most apps still work.' };
   }
   if (s.timer === 'left') return { emoji: '🛡️', value: 'None found yet', why: 'You walked away from the timer.', tip: 'Keep walking away. It works.' };
@@ -59,13 +56,12 @@ function weakness(s: Signals): (Clue & { tip: string }) | undefined {
 function moment(s: Signals): Clue | undefined {
   if (s.bedtime) return { ...{ 22: { emoji: '🌆', value: 'Early evening' }, 24: { emoji: '🌃', value: 'Before midnight' }, 26: { emoji: '🌙', value: 'After midnight' } }[s.bedtime], why: `You said you sleep ${{ 22: 'before 10pm', 24: 'by midnight', 26: 'after midnight' }[s.bedtime]}.` };
   if (s.photoTime) return { emoji: s.photoTime === 'evening' ? '🌆' : '🌅', value: s.photoTime === 'evening' ? 'Evenings' : 'Mornings', why: `Your photos are mostly from ${s.photoTime}s.` };
-  if (s.wakeAsk) return { emoji: '🌅', value: 'On waking up', why: 'You ask for something first thing.' };
   if (s.at23) return PLACES[s.at23].home ? { emoji: '🛋️', value: 'Nights at home', why: 'You are home at 11pm.' } : { emoji: '🌃', value: 'Late, when out', why: 'You are out at 11pm.' };
   if (s.hour !== undefined) return { emoji: '🕐', value: `Around ${clock(s.hour)}`, why: `You were here around ${clock(s.hour)}.` };
 }
 
 // Left out of the name, the character and the shared picture: home, family, daily movements and where they are.
-const PRIVATE: SignalId[] = ['timeZone', 'name', 'at9', 'at18', 'at23', 'sat', 'gift', 'photoPlace', 'faces', 'names', 'closest', 'wakeAsk', 'alarm', 'sleepLeft', 'nightAsk'];
+const PRIVATE: SignalId[] = ['timeZone', 'name', 'at9', 'at18', 'at23', 'sat', 'gift', 'photoPlace', 'faces'];
 export const publicPart = (s: Signals): Signals => Object.fromEntries(Object.entries(s).filter(([id]) => !PRIVATE.includes(id as SignalId)));
 
 /** Eight bodies for eight interests, one for shoppers, and a bird for anyone it knows little about. */
@@ -86,8 +82,8 @@ function manner(s: Signals): [string, Mood] {
   if (careful(s)) return ['Thrifty', 'shrewd'];
   if (s.tier === 'high') return ['Premium', 'fancy'];
   if (s.timer === 'left') return ['Unhurried', 'calm'];
-  if (s.signIn === 'social' || s.photoAccess === 'all' || s.contacts === 'all') return ['Trusting', 'open'];
-  if (s.signIn === 'email' || s.photoAccess === 'some' || s.contacts === 'none') return ['Careful', 'wary'];
+  if (s.signIn === 'social' || s.photoAccess === 'all') return ['Trusting', 'open'];
+  if (s.signIn === 'email' || s.photoAccess === 'some') return ['Careful', 'wary'];
   if (s.goal === 'slow') return ['Busy', 'busy'];
   if (s.activity === 'daily') return ['Tireless', 'eager'];
   return ['', 'plain'];
@@ -100,7 +96,6 @@ function kind(s: Signals): [string, Body] {
   if (s.plan) return ({ party: ['Host', 'bowl'], trip: ['Adventurer', 'suitcase'], quiet: ['Homebody', 'plant'], project: ['Finisher', 'pixel'] } satisfies Record<string, [string, Body]>)[s.plan] as [string, Body];
   if (s.tier || s.timer) return ['Shopper', 'bag'];
   if (s.bedtime) return ({ 22: ['Early Bird', 'bird'], 24: ['Sleeper', 'bird'], 26: ['Owl', 'bird'] } satisfies Record<number, [string, Body]>)[s.bedtime] as [string, Body];
-  if (s.contacts) return ['Friend', 'bird'];
   if (s.photoAccess) return ['Photographer', 'bird'];
   if (s.signIn) return ['Newcomer', 'bird'];
   return ['Creature of Habit', 'bird'];
@@ -169,13 +164,10 @@ export function usesOf(s: Signals): Use[] {
     : { example: '$59 for you', detail: 'Someone else may see another price.', from: undefined };
 
   const away = !!s.at23 && !!PLACES[s.at23].home && !!s.at9 && !PLACES[s.at9].home;
-  const risk = away ? { example: 'Home cover: higher risk', detail: 'Nobody in on weekday mornings.', from: `You are at ${PLACES[s.at9!].name} at 9am.` }
-    : s.bedtime === 26 || late(s.hour) ? { example: 'Car cover: higher risk', detail: 'Probably out on the road late at night.', from: s.bedtime === 26 ? 'You said you sleep after midnight.' : `You were here around ${clock(s.hour!)}.` }
-    : s.activity === 'daily' ? { example: 'Life cover: lower risk', detail: 'Moves every day. Worth keeping.', from: 'You said you move every day.' }
-    : { example: 'Risk: not sure yet', detail: 'So it goes looking for more.', from: undefined };
-
-  // Pretending to be someone close is a common scam, so it wins if the app knows who that is.
-  const close = s.closest && { family: 'It’s me, on a new number. Can you help?', friend: 'It’s me, on a new number. Can you help?', group: 'Is this you in this photo?', work: 'It’s your boss. Are you free right now?' }[s.closest];
+  const risk = away ? { example: 'Home cover: higher risk', detail: 'Nobody in on weekday mornings.', from: `You are at ${PLACES[s.at9!].name} at 9am.`, driving: false }
+    : s.bedtime === 26 || late(s.hour) ? { example: 'Car cover: higher risk', detail: 'Probably out on the road late at night.', from: s.bedtime === 26 ? 'You said you sleep after midnight.' : `You were here around ${clock(s.hour!)}.`, driving: true }
+    : s.activity === 'daily' ? { example: 'Life cover: lower risk', detail: 'Moves every day. Worth keeping.', from: 'You said you move every day.', driving: false }
+    : { example: 'Risk: not sure yet', detail: 'So it goes looking for more.', from: undefined, driving: false };
 
   return [
     { id: 'ad', emoji: '📣', tab: 'Ads', title: 'The ad you get', small: 'Sponsored', picture: theme?.emoji, color: theme?.color,
@@ -188,11 +180,14 @@ export function usesOf(s: Signals): Use[] {
       status: 'Possible', truth: 'A US study found tools that can use personal data to set prices.' },
     { id: 'insurer', emoji: '📋', tab: 'Insurance', title: 'The risk they see', small: 'Risk note', example: risk.example, detail: risk.detail,
       why: why('It does not know your routine yet.', risk.from),
-      status: 'Has happened', truth: 'US officials said a carmaker’s data on late-night driving reached insurers.' },
+      // Only the driving example has a source, so only that one says it happened.
+      ...(risk.driving
+        ? { status: 'Has happened', truth: 'US officials said a carmaker’s data on late-night driving reached insurers.' }
+        : { status: 'Possible', truth: 'Insurers have received driving data. This example is made up.' }) },
     { id: 'scam', emoji: '🎣', tab: 'Scams', title: 'The scam you get', small: 'Unknown number',
-      example: `${s.name ? `${s.name}: ` : ''}${close || `${theme ? theme.scam : 'Your parcel is waiting.'} Reply in 10 minutes.`}`,
-      detail: close ? 'Call the number you already have. Then decide.' : 'The rush is the trick. Check in the real app.',
-      why: why('Everyone gets parcels. No clue needed.', s.name && 'You typed your name.', close ? `You message ${{ family: 'family', friend: 'one friend', group: 'a group chat', work: 'people from work' }[s.closest!]} most.` : h?.why),
+      example: `${s.name ? `${s.name}: ` : ''}${theme ? theme.scam : 'Your parcel is waiting.'} Reply in 10 minutes.`,
+      detail: 'The rush is the trick. Check in the real app.',
+      why: why('Everyone gets parcels. No clue needed.', s.name && 'You typed your name.', h?.why),
       status: 'Illegal, but real', truth: 'One data company admitted selling lists of people to scams.' },
   ];
 }

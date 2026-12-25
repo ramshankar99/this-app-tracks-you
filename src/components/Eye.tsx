@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Animated, Pressable, View } from 'react-native';
 
 import { useStore } from '../state';
-import { Silhouette } from './Silhouette';
-import { ACID, Button, DIM, INK, LINE, T, useReducedMotion } from './ui';
+import { ACID, INK, T, useReducedMotion } from './ui';
 
 /** The eye's shape: a lens with a pupil. */
 function Lens({ size }: { size: number }) {
@@ -45,17 +43,14 @@ export function EyeIcon({ size = 26, count = 0 }: { size?: number; count?: numbe
   );
 }
 
-export function EyeButton() {
-  const { count, dispatch } = useStore();
+/** How many signals it has so far. */
+export function EyeCount() {
+  const { count } = useStore();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`The Eye. ${count} signals collected. Open your profile so far.`}
-      onPress={() => dispatch({ type: 'eye', open: true })}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, minWidth: 44, justifyContent: 'flex-end' }}>
+    <View accessible accessibilityLabel={`${count} signals collected`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
       <T mono bold color={ACID}>{count}</T>
       <EyeIcon count={count} />
-    </Pressable>
+    </View>
   );
 }
 
@@ -66,40 +61,7 @@ export function TopBar({ exit, eye = true }: { exit: { text: string; label: stri
       <Pressable accessibilityRole="button" accessibilityLabel={exit.label} onPress={exit.onPress} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
         <T>{exit.text}</T>
       </Pressable>
-      {eye && <EyeButton />}
-    </View>
-  );
-}
-
-export function EyePanel() {
-  const { eyeOpen, guesses, count, dispatch } = useStore();
-  const close = () => dispatch({ type: 'eye', open: false });
-  return (
-    <Modal visible={eyeOpen} animationType="fade" onRequestClose={close}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: INK }}>
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-          <T bold size="big" accessibilityRole="header">You, so far</T>
-          <T color={DIM}>{`${count} signals. ${guesses.length} guesses.`}</T>
-          <Silhouette guesses={guesses} />
-          {guesses.length === 0 && <T>Nothing yet. Give it a minute.</T>}
-          {guesses.map((g) => (
-            <GuessRow key={g.id} guess={g.guess} because={g.because} confidence={g.confidence} />
-          ))}
-        </ScrollView>
-        <View style={{ padding: 20 }}>
-          <Button title="Close the Eye" onPress={close} />
-        </View>
-      </SafeAreaView>
-    </Modal>
-  );
-}
-
-export function GuessRow({ guess, because, confidence }: { guess: string; because: string; confidence: string }) {
-  return (
-    <View accessible style={{ borderTopWidth: 1, borderColor: LINE, paddingTop: 12, gap: 2 }}>
-      <T bold>{guess}</T>
-      <T size="small" color={DIM}>{because}</T>
-      <T size="small" mono color={ACID}>{confidence}</T>
+      {eye && <EyeCount />}
     </View>
   );
 }

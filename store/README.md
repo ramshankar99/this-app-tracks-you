@@ -60,9 +60,9 @@ Use 16+, because the lessons were written for people aged 16 and over.
 
 [Apple rejects apps that copy another app's name or look](https://developer.apple.com/help/app-review/guideline-reference/4-1-prevent-copycat-rejection/), and Google bars impersonation.
 
-- **Names:** Joinly, Cartly, Snaply and Askly turned out to be real apps, and Sparkd is close to a real one called Spark'd. All nine now end in "ish". A web search found no app with any of the new names, but that isn't a trademark check.
+- **Names:** Joinly, Cartly, Snaply and Askly turned out to be real apps, and Sparkd is close to a real one called Spark'd. All seven now end in "ish". A web search found no app with any of the new names, but that isn't a trademark check.
 - **Looks:** each lesson has its own colours and plain layout, with no logos or copied screens.
-- **Permission questions:** Snapish and Peoplish use the lesson's own colours and say "Pretend question", so they don't pass as system messages.
+- **Permission questions:** Snapish uses the lesson's own colours and says "Pretend question", so it doesn't pass as a system message.
 - **The title:** Apple bars fake or trick features, and names fake location trackers. The first screen says "Not really", and the review notes explain what is real. This is still the likeliest thing a reviewer will ask about.
 
 ## Real-world claims in the profile
@@ -73,7 +73,7 @@ The examples are invented. The "How real?" lines rest on these sources, read in 
 |---|---|
 | Ads | [The Markup on 650,000 ad groups and instant auctions](https://themarkup.org/privacy/2023/06/08/from-heavy-purchasers-of-pregnancy-tests-to-the-depression-prone-we-found-650000-ways-advertisers-label-you) |
 | Prices | [FTC study of pricing tools](https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-surveillance-pricing-study-indicates-wide-range-personal-data-used-set-individualized-consumer). Its findings are early and its examples are hypothetical, so the app says "Possible" |
-| Insurance | [FTC action against General Motors](https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-takes-action-against-general-motors-sharing-drivers-precise-location-driving-behavior-data). These were allegations, later settled, so the app says "US officials said" |
+| Insurance | [FTC action against General Motors](https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-takes-action-against-general-motors-sharing-drivers-precise-location-driving-behavior-data). These were allegations, later settled, so the app says "US officials said". Only the driving example uses it. The home and life cover examples have no source, so they say "Possible" |
 | Scams | [US Justice Department on Epsilon](https://www.justice.gov/archives/opa/pr/marketing-company-agrees-pay-150-million-facilitating-elder-fraud-schemes), which admitted selling data on more than 30 million people to fraud schemes |
 
 ## Store images

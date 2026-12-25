@@ -20,9 +20,9 @@ export default function Share() {
 
 /** Shows exactly what will be sent. The picture is only made, and only leaves, when "Share this picture" is tapped. */
 function Compose() {
-  const { guesses, signals, count } = useStore();
+  const { guesses, signals, count, wrong } = useStore();
   const { width } = useWindowDimensions();
-  const options = shareable(guesses);
+  const options = shareable(guesses, wrong);
   const [chosen, setChosen] = useState(() => options.slice(0, MAX).map((g) => g.id));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
